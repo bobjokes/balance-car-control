@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#081421">
-<title>BT201 平衡车控制台 · 横版V7</title>
+<title>BT201 平衡车控制台 · 横版V8</title>
 <style>
 :root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
@@ -33,7 +33,7 @@
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand"><small>F401 · 横版 V7</small><b>BT201 控制台</b></div>
+    <div class="brand"><small>F401 · 横版 V8</small><b>BT201 控制台</b></div>
     <div class="conn-box">
       <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
       <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
@@ -42,10 +42,11 @@
       <button class="nav-item active" data-page="drive"><span class="ico">🕹️</span><span>蓝牙遥控</span></button>
       <button class="nav-item" data-page="pid"><span class="ico">🧪</span><span>PID 调试</span></button>
       <button class="nav-item" data-page="music"><span class="ico">🎵</span><span>音乐音箱</span></button>
+      <button class="nav-item" data-page="talk"><span class="ico">📞</span><span>对讲通话</span></button>
       <button class="nav-item" data-page="status"><span class="ico">🔋</span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico">🔗</span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">横版 V7 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+    <div class="side-foot">横版 V8 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -209,6 +210,31 @@
       </div>
     </section>
 
+    <section id="page-talk" class="page">
+      <div class="card">
+        <div class="card-title">对讲通话 <small>BT201-HFP / 咪头 / 喇叭</small></div>
+        <div class="notice warn">这是普通手机电话经 BT201 音频口收发，不是脱离手机的离线对讲机。使用前手机系统蓝牙必须已连接 BT201-Audio，并在设置页执行过“开启通话”。</div>
+        <div class="base-line">
+          <div class="field"><label>对方手机号</label><input id="talkNumber" type="tel" inputmode="tel" placeholder="例如 13800138000"></div>
+          <button id="talkCallBtn" class="btn primary">📞 拨打</button>
+        </div>
+        <div class="pid-actions">
+          <button id="talkAnswerBtn" class="btn good">接听</button>
+          <button id="talkHangupBtn" class="btn danger">挂断</button>
+        </div>
+        <p class="hint">页面通过 BLE 让 BT201 发起/接听/挂断 HFP 通话。通话声音走 BT201 的喇叭与咪头，网页本身不采集麦克风。</p>
+      </div>
+      <div class="card">
+        <div class="card-title">使用前检查</div>
+        <ol class="help-list">
+          <li>手机系统蓝牙已连接 <b>BT201-Audio</b>，且权限允许通话音频。</li>
+          <li>主页面 BLE 已连接 <b>BT201-Car</b> 或 <b>BT201-BLE</b>。</li>
+          <li>已在 BT201 设置页发送过“开启通话 AT+B201”，并断电重启过一次。</li>
+          <li>输入对方手机号后点“拨打”；来电可点“接听”，通话中点“挂断”。</li>
+        </ol>
+      </div>
+    </section>
+
     <section id="page-status" class="page">
       <div id="uplinkNotice" class="notice warn">正在等待 BT201 上行数据… 如果这里一直是“--”，请确认 BT201 已升级、手机页面保持连接，并查看下方接收日志。</div>
       <div class="status-grid">
@@ -248,6 +274,7 @@
     drive:['蓝牙遥控','双摇杆、档位、微调、灵敏度、喇叭；下滑有歌单与放歌'],
     pid:['PID 调试','角度环、速度环、限幅、平衡基准分开下发'],
     music:['音乐与音箱','TF卡/手机音频/歌单/音量/车喇叭'],
+    talk:['对讲通话','通过 BT201 HFP 拨号、接听、挂断；声音走喇叭和咪头'],
     status:['状态电量','车辆电量、姿态、速度、当前PID统一显示'],
     help:['连接帮助','Web Bluetooth权限、页面操作和安全保护']
   };
@@ -616,6 +643,20 @@
   connectBtn.addEventListener('click',connectBLE);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){resetJoystick();speedTrim=turnTrim=0;turnSensitivity=1.0;syncTrimUI();updateDriveTargets();if(connected){queueFF1('STOP\n',true);queueFF1('HORN,0\n',true);}}});
   window.addEventListener('pagehide',()=>{if(connected){queueFF1('STOP\n',true);queueFF1('HORN,0\n',true);}});
+  const talkNumber=$('talkNumber');
+  try{talkNumber.value=localStorage.getItem('balancecar_talk_number')||'';}catch(e){}
+  talkNumber.addEventListener('input',()=>{try{localStorage.setItem('balancecar_talk_number',talkNumber.value);}catch(e){}});
+  $('talkCallBtn').addEventListener('click',()=>{
+    if(!connected){toast('请先连接BT201-Car');return;}
+    const number=talkNumber.value.replace(/[^0-9+]/g,'');
+    if(number.replace(/\D/g,'').length<3){toast('请输入对方手机号');return;}
+    queueAT(`AT+BT${number}`);
+    addLog(`BT201 拨打：${number}`);
+    toast(`BT201 正在拨打 ${number}`);
+  });
+  $('talkAnswerBtn').addEventListener('click',()=>{if(!connected){toast('请先连接BT201-Car');return;}queueAT('AT+BA04');addLog('BT201 接听通话');toast('已发送接听');});
+  $('talkHangupBtn').addEventListener('click',()=>{if(!connected){toast('请先连接BT201-Car');return;}queueAT('AT+BA03');addLog('BT201 挂断通话');toast('已发送挂断');});
+
   function onOrientationModeChange(){resetJoystick();}
   if(forceLandscapeMedia.addEventListener)forceLandscapeMedia.addEventListener('change',onOrientationModeChange);
   else if(forceLandscapeMedia.addListener)forceLandscapeMedia.addListener(onOrientationModeChange);
