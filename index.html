@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#081421">
-<title>BT201 平衡车控制台 · 横版V2</title>
+<title>BT201 平衡车控制台 · 横版V3</title>
 <style>
 :root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
@@ -33,7 +33,7 @@
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand"><small>F401 · 横版 V2</small><b>BT201 控制台</b></div>
+    <div class="brand"><small>F401 · 横版 V3</small><b>BT201 控制台</b></div>
     <div class="conn-box">
       <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
       <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
@@ -45,7 +45,7 @@
       <button class="nav-item" data-page="status"><span class="ico">🔋</span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico">🔗</span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">横版 V2 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+    <div class="side-foot">横版 V3 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -265,7 +265,7 @@
   const DEFAULT_TRACK_MAP=[7,8,9];
   let playlist=loadPlaylist(), trackMap=loadTrackMap(playlist.length), selectedTrack=0, musicVolume=loadStoredNumber('balancecar_volume_v3',8,0,30), playState='idle', musicMode='unknown', playMode=loadPlayMode();
   let tfSwitching=false, pendingTfTrack=null;
-  let ff1Busy=false, pendingDrive=null, atBusy=false;
+  let ff1Busy=false, pendingDrive=null, atBusy=false, gattBusy=false;
   const priorityFF1=[], pendingAT=[];
   const connectBtn=$('connectBtn'), statusDot=$('statusDot'), statusText=$('statusText');
   const lastTx=$('lastTx'), logEl=$('log'), rxLog=$('rxLog');
@@ -318,41 +318,53 @@
 
   async function rawWrite(ch,text,preferResponse=false){
     if(!connected||!ch)throw new Error('未连接');
-    const data=encoder.encode(text);
-    if(preferResponse&&ch.properties&&ch.properties.write&&ch.writeValue){await ch.writeValue(data);return;}
-    if(ch.properties&&ch.properties.writeWithoutResponse&&ch.writeValueWithoutResponse)await ch.writeValueWithoutResponse(data);
-    else await ch.writeValue(data);
+    const data=encoder.encode(text);let lastErr=null;
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        if(preferResponse&&ch.properties&&ch.properties.write&&ch.writeValue){await ch.writeValue(data);return;}
+        if(ch.properties&&ch.properties.writeWithoutResponse&&ch.writeValueWithoutResponse){await ch.writeValueWithoutResponse(data);return;}
+        if(ch.properties&&ch.properties.write&&ch.writeValue){await ch.writeValue(data);return;}
+        throw new Error('该特征不支持写入');
+      }catch(err){
+        lastErr=err;
+        if(!connected)break;
+        if(attempt===0)await new Promise(r=>setTimeout(r,160));
+      }
+    }
+    throw lastErr||new Error('蓝牙写入失败');
   }
   async function pumpFF1(){
-    if(ff1Busy||!connected||!charDrive)return;
+    if(ff1Busy||gattBusy||!connected||!charDrive)return;
     let text;
     if(priorityFF1.length)text=priorityFF1.shift();else if(pendingDrive!==null){text=pendingDrive;pendingDrive=null;}
     if(text===undefined||text===null)return;
-    ff1Busy=true;
-    try{await rawWrite(charDrive,text);setLastTx(text);}catch(err){addLog(`FFF1发送失败：${err.message}`);}finally{ff1Busy=false;if(priorityFF1.length||pendingDrive!==null)pumpFF1();}
+    ff1Busy=true;gattBusy=true;
+    try{await rawWrite(charDrive,text);setLastTx(text);}catch(err){addLog(`FFF1发送失败：${err.message}`);}
+    finally{ff1Busy=false;gattBusy=false;if(pendingAT.length)pumpAT();if(priorityFF1.length||pendingDrive!==null)pumpFF1();}
   }
   function queueFF1(text,priority=false){if(priority)priorityFF1.push(text);else pendingDrive=text;pumpFF1();}
   async function pumpAT(){
-    if(atBusy||!connected||!charAt)return;
+    if(atBusy||gattBusy||!connected||!charAt)return;
     const item=pendingAT.shift();if(item===undefined)return;
     const text=typeof item==='string'?item:item.text;
     const onSent=typeof item==='object'&&item?item.onSent:null;
     const ownerDevice=device;
     atBusy=true;let waitMs=100,sent=false;
     try{
-      await rawWrite(charAt,text,true);
+      gattBusy=true;
+      try{await rawWrite(charAt,text,true);}finally{gattBusy=false;}
       sent=true;
       setLastTx(`[AT] ${text}`);addLog(`[AT] ${text}`);
       if(/^AT\+CM(0[1-4]|08)/.test(text))waitMs=(text==='AT+CM03')?5500:2500;
       if(onSent)onSent(text);
     }catch(err){
-      addLog(`FFF3发送失败：${err.message}`);toast(`蓝牙指令发送失败：${err.message}`);
+      addLog(`FFF3发送失败：${err.message}`);toast('蓝牙写入失败，请重试或重连');
       if(text==='AT+CM03'){tfSwitching=false;pendingTfTrack=null;}
       if(text.startsWith('AT+AB')){playState='idle';updatePlayBadge();}
     }
-    if(!sent){atBusy=false;if(pendingAT.length)pumpAT();return;}
+    if(!sent){atBusy=false;if(pendingAT.length)pumpAT();else pumpFF1();return;}
     await new Promise(r=>setTimeout(r,waitMs));
-    if(!connected||device!==ownerDevice){atBusy=false;return;}
+    if(!connected||device!==ownerDevice){atBusy=false;if(connected){if(pendingAT.length)pumpAT();else pumpFF1();}return;}
     if(text==='AT+CM03'){
       tfSwitching=false;musicMode='tf';addLog('TF卡模式就绪');
       if(pendingTfTrack!==null){
@@ -363,7 +375,7 @@
         toast('TF 卡模式已就绪，可以点歌了');
       }
     }
-    atBusy=false;if(pendingAT.length)pumpAT();
+    atBusy=false;if(pendingAT.length)pumpAT();else pumpFF1();
   }
   function queueAT(text,onSent=null){if(!connected){toast('请先连接BT201-Car');return;}pendingAT.push(onSent?{text,onSent}:text);pumpAT();}
   function applyDeadzone(v,dz=0.08){const av=Math.abs(v);if(av<=dz)return 0;return Math.sign(v)*Math.min(1,(av-dz)/(1-dz));}
