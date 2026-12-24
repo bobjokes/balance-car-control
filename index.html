@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#081421">
-<title>BT201 平衡车控制台 · 横版V4</title>
+<title>BT201 平衡车控制台 · 横版V5</title>
 <style>
 :root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
@@ -33,7 +33,7 @@
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand"><small>F401 · 横版 V4</small><b>BT201 控制台</b></div>
+    <div class="brand"><small>F401 · 横版 V5</small><b>BT201 控制台</b></div>
     <div class="conn-box">
       <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
       <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
@@ -45,7 +45,7 @@
       <button class="nav-item" data-page="status"><span class="ico">🔋</span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico">🔗</span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">横版 V4 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+    <div class="side-foot">横版 V5 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -417,8 +417,8 @@
     $('pageTitle').textContent=PAGE_META[name][0];$('pageSub').textContent=PAGE_META[name][1];
   }
   document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>showPage(btn.dataset.page)));
-  function selectGear(next){gear=next;$('gearInfo').textContent=`${gear}档 · ${GEARS[gear].rpm} RPM / ${Math.round(GEARS[gear].turn*turnSensitivity)}°/s`;document.querySelectorAll('#gearRow button').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.gear)===gear));updateDriveTargets();}
-  document.querySelectorAll('#gearRow button').forEach(btn=>btn.addEventListener('click',()=>selectGear(Number(btn.dataset.gear))));
+  function selectGear(next,notify=false){const changed=gear!==next;gear=next;$('gearInfo').textContent=`${gear}档 · ${GEARS[gear].rpm} RPM / ${Math.round(GEARS[gear].turn*turnSensitivity)}°/s`;document.querySelectorAll('#gearRow button').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.gear)===gear));updateDriveTargets();if(notify&&changed&&connected)queueFF1('BEEP\n',true);}
+  document.querySelectorAll('#gearRow button').forEach(btn=>btn.addEventListener('click',()=>selectGear(Number(btn.dataset.gear),true)));
 
   function syncTrimUI(){
     $('speedTrimVal').textContent=fmtSigned(speedTrim,0,' RPM');$('turnTrimVal').textContent=fmtSigned(turnTrim,0,' °/s');
