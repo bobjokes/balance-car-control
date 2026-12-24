@@ -44,7 +44,7 @@
       <button class="nav-item" data-page="status"><span class="ico">🔋</span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico">🔗</span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">FFF1 车控/PID<br>FFF3 音乐AT<br>单向控制 · 300ms断联保护</div>
+    <div class="side-foot">FFF1 车控/PID<br>FFF3 音乐AT<br>控制 + 状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -126,7 +126,7 @@
               <button class="btn small" data-playmode="AT+AC03">随机播放</button>
               <button id="drvTfModeBtn" class="btn small">切到 TF 卡</button>
             </div>
-            <p class="hint">点歌单里的 ▶ 会自动发送 AT+CM04（TF卡音乐模式）再发送 AT+AB&lt;序号&gt;（BT201 按文件拷贝到卡的物理顺序编号）。播放状态为页面记录，当前 BT201 上行未通，没有真实回读。</p>
+            <p class="hint">点歌单里的 ▶ 会依次发送 AT+CM04（TF卡音乐）、AT+CS01/CU00（开 DAC/取消静音）、音量 AT+CAxx、AT+AB&lt;序号&gt;（BT201 按文件拷贝到卡的物理顺序编号）。电量/PID 已可上行回读；歌曲名和播放中/暂停状态仍为页面标记，以模块实际为准。</p>
           </div>
           <div class="playlist-side">
             <div class="playlist-head"><b>歌单 <span id="playlistCount" class="badge">3 首</span></b><small>点名字可直接改，点 ▶ 播放这一首</small></div>
@@ -173,7 +173,7 @@
       </div>
       <div class="card" style="margin-top:10px">
         <div class="pid-actions"><button id="sendAllPidBtn" class="btn good">一次下发全部 PID</button><button id="loadDefaultPidBtn" class="btn">恢复本页默认参数</button></div>
-        <p class="hint">PID只在F401 RAM中立即生效，不写Flash。当前BT201上行未通，页面不能回读实际PID；参数回显来自当前输入值。</p>
+        <p class="hint">PID只在F401 RAM中立即生效，不写Flash。BT201 上行已通：F401 每 0.5 秒上行 STAT/PIDSTAT，状态页会回读实际电量/PID；正在编辑的输入框不会被覆盖。</p>
       </div>
     </section>
 
@@ -189,7 +189,7 @@
         </div>
         <div class="card">
           <div class="card-title">作为音箱 <small>手机音频独立配对</small></div>
-          <div class="spk-guide"><b>手机音乐 / 音箱模式：</b><br>1. 在手机系统蓝牙里配对 <b>BT201-AUDIO</b><br>2. 手机播放音乐；BT201-AUDIO 是经典音频链路<br>3. 本页面继续连接 <b>BT201-BLE</b> 发送车辆/PID命令<br>4. 音乐控制也可点左侧按钮，通过FFF3控制BT201<br><br><b>TF卡模式：</b>先给BT201上电再插TF卡；点“TF卡音乐”。<br><br><b>歌单：</b>本页下方已有歌单，和左侧“蓝牙遥控”页下滑的歌单是同一份，修改自动保存。<br><br><b>注意：</b>当前BT201上行为单向，页面不会回读歌曲名/播放进度。</div>
+          <div class="spk-guide"><b>手机音乐 / 音箱模式：</b><br>1. 在手机系统蓝牙里配对 <b>BT201-AUDIO</b><br>2. 手机播放音乐；BT201-AUDIO 是经典音频链路<br>3. 本页面继续连接 <b>BT201-BLE</b> 发送车辆/PID命令<br>4. 音乐控制也可点左侧按钮，通过FFF3控制BT201<br><br><b>TF卡模式：</b>先给BT201上电再插TF卡；点“TF卡音乐”。<br><br><b>歌单：</b>本页下方已有歌单，和左侧“蓝牙遥控”页下滑的歌单是同一份，修改自动保存。<br><br><b>注意：</b>电量/PID 已通过 BT201 上行回读；歌曲名/播放进度仍不回读，播放中/暂停只是页面标记。</div>
         </div>
       </div>
       <div class="card playlist-card">
@@ -209,7 +209,7 @@
     </section>
 
     <section id="page-status" class="page">
-      <div class="notice warn">当前BT201固件的串口→BLE上行暂不可用。下面的车辆电量/状态框已接好，升级BT201或换双向BLE模块后即可自动显示。</div>
+      <div id="uplinkNotice" class="notice warn">正在等待 BT201 上行数据… 如果这里一直是“--”，请确认 BT201 已升级、手机页面保持连接，并查看下方接收日志。</div>
       <div class="status-grid">
         <div class="status-card"><small>车辆电量</small><b id="stBatteryPct">--%</b><span id="stBatteryV">-- V</span></div>
         <div class="status-card"><small>平衡状态</small><b id="stBalance">--</b><span>F401控制状态</span></div>
@@ -221,13 +221,13 @@
         <div class="detail"><small>角速度</small><b id="stRate">-- °/s</b></div><div class="detail"><small>目标速度</small><b id="stTargetRpm">-- RPM</b></div><div class="detail"><small>转向目标</small><b id="stTurn">-- °/s</b></div>
         <div class="detail"><small>角度 PID</small><b id="stAnglePid">--</b></div><div class="detail"><small>速度 PID</small><b id="stSpeedPid">--</b></div><div class="detail"><small>连接 / 上行</small><b id="stLink">--</b></div>
       </div>
-      <div class="card" style="margin-top:10px"><div class="card-title">接收日志 <small>未来上行状态帧 STAT / PIDSTAT / ACK</small></div><pre id="rxLog" class="log">尚无上行数据</pre></div>
+      <div class="card" style="margin-top:10px"><div class="card-title">接收日志 <small>上行状态帧 STAT / PIDSTAT / ACK</small></div><pre id="rxLog" class="log">尚无上行数据</pre></div>
     </section>
 
     <section id="page-help" class="page">
       <div class="pid-columns">
         <div class="card"><div class="card-title">连接步骤</div><ol class="help-list"><li>F401和BT201测试板正常供电，BT201红灯快闪。</li><li>手机打开本页面，点“连接 BT201-BLE”。</li><li>在系统弹窗中选 BT201-BLE，允许附近设备/蓝牙权限。</li><li>连接后左侧状态变绿；进入“蓝牙遥控”测试微动。</li><li>不使用页面时点“断开连接”，让Shanwan手柄恢复控制。</li></ol></div>
-        <div class="card"><div class="card-title">重要说明</div><ol class="help-list"><li>Web Bluetooth必须通过HTTPS或localhost打开；安卓Chrome/Edge支持，iPhone Safari不支持。</li><li>页面先发FFF1车控/PID，FFF3只用于BT201音乐AT。</li><li>当前BT201固件上行不可用，所以电量/PID状态显示“--”。</li><li>页面离开、断连或300ms无指令时，F401自动把速度和转向归零，并关闭手机喇叭；不会主动关闭自平衡。</li><li>喇叭按钮为按住长响，松手立即停止。</li></ol></div>
+        <div class="card"><div class="card-title">重要说明</div><ol class="help-list"><li>Web Bluetooth必须通过HTTPS或localhost打开；安卓Chrome/Edge支持，iPhone Safari不支持。</li><li>页面先发FFF1车控/PID，FFF3只用于BT201音乐AT。</li><li>BT201 升级且 F401 刷入 V7 固件后，电量/PID 每 0.5 秒上行；歌曲名/播放进度仍不回读。</li><li>页面离开、断连或300ms无指令时，F401自动把速度和转向归零，并关闭手机喇叭；不会主动关闭自平衡。</li><li>喇叭按钮为按住长响，松手立即停止。</li></ol></div>
       </div>
     </section>
 
@@ -322,8 +322,10 @@
   async function pumpAT(){
     if(atBusy||!connected||!charAt)return;
     const text=pendingAT.shift();if(text===undefined)return;
-    atBusy=true;
-    try{await rawWrite(charAt,text);setLastTx(`[AT] ${text}`);addLog(`[AT] ${text}`);}catch(err){addLog(`FFF3发送失败：${err.message}`);}finally{atBusy=false;if(pendingAT.length)pumpAT();}
+    atBusy=true;let waitMs=100;
+    try{await rawWrite(charAt,text);setLastTx(`[AT] ${text}`);addLog(`[AT] ${text}`);if(/^AT\+CM(0[1-4]|08)/.test(text))waitMs=350;}catch(err){addLog(`FFF3发送失败：${err.message}`);}
+    await new Promise(r=>setTimeout(r,waitMs));
+    atBusy=false;if(pendingAT.length)pumpAT();
   }
   function queueAT(text){if(!connected){toast('请先连接BT201-BLE');return;}pendingAT.push(text);pumpAT();}
   function applyDeadzone(v,dz=0.08){const av=Math.abs(v);if(av<=dz)return 0;return Math.sign(v)*Math.min(1,(av-dz)/(1-dz));}
@@ -443,8 +445,13 @@
     if(!connected){toast('请先连接BT201-BLE');return;}
     if(!(idx>=0&&idx<playlist.length))return;
     selectedTrack=idx;updateNowPlayingUI();
-    if(musicMode!=='tf'){queueAT('AT+CM04');musicMode='tf';}
-    queueAT(`AT+AB${idx+1}`);playState='playing';updatePlayBadge();
+    /* 每次点歌都重发完整序列，避免上次切换失败后状态卡死 */
+    queueAT('AT+CM04');musicMode='tf';
+    queueAT('AT+CS01');
+    queueAT('AT+CU00');
+    queueAT(`AT+CA${String(musicVolume).padStart(2,'0')}`);
+    queueAT(`AT+AB${idx+1}`);
+    playState='playing';updatePlayBadge();
     addLog(`点歌：第 ${idx+1} 首「${playlist[idx]||''}」`);
   }
   function stepTrack(delta){
@@ -475,7 +482,7 @@
     addLog(playState==='paused'?'暂停播放':'继续播放');
   });
   $('drvStopBtn').addEventListener('click',()=>{if(!ensureTfMode())return;queueAT('AT+AA00');playState='idle';updatePlayBadge();addLog('停止播放');});
-  $('drvTfModeBtn').addEventListener('click',()=>{if(!connected){toast('请先连接BT201-BLE');return;}queueAT('AT+CM04');musicMode='tf';toast('已切到 TF 卡音乐模式');});
+  $('drvTfModeBtn').addEventListener('click',()=>{if(!connected){toast('请先连接BT201-BLE');return;}musicMode='tf';queueAT('AT+CM04');queueAT('AT+CS01');queueAT('AT+CU00');queueAT(`AT+CA${String(musicVolume).padStart(2,'0')}`);toast('已切到 TF 卡音乐模式');});
   $('drvVolDown').addEventListener('click',()=>setMusicVolume(musicVolume-1,true));
   $('drvVolUp').addEventListener('click',()=>setMusicVolume(musicVolume+1,true));
   $('drvVolume').addEventListener('input',ev=>setMusicVolume(ev.target.value,false));
@@ -492,9 +499,13 @@
   document.querySelectorAll('[data-playmode]').forEach(btn=>btn.addEventListener('click',()=>{playMode=btn.dataset.playmode;saveStoredValue('balancecar_playmode_v1',playMode);updatePlayModeUI();if(!connected){toast('请先连接BT201-BLE');return;}queueAT(playMode);addLog(`播放模式：${btn.textContent.trim()}`);}));
   document.querySelectorAll('[data-at]').forEach(btn=>btn.addEventListener('click',()=>{
     const cmd=btn.dataset.at;
-    if(cmd==='AT+CM04')musicMode='tf';
-    else if(cmd==='AT+CM01')musicMode='bt';
-    else if(cmd==='AT+CM08'){musicMode='idle';playState='idle';updatePlayBadge();}
+    if(cmd==='AT+CM04'){
+      musicMode='tf';queueAT(cmd);queueAT('AT+CS01');queueAT('AT+CU00');queueAT(`AT+CA${String(musicVolume).padStart(2,'0')}`);return;
+    }
+    if(cmd==='AT+CM01'){
+      musicMode='bt';queueAT(cmd);queueAT('AT+CS01');queueAT('AT+CU00');queueAT(`AT+CA${String(musicVolume).padStart(2,'0')}`);return;
+    }
+    if(cmd==='AT+CM08'){musicMode='idle';playState='idle';updatePlayBadge();}
     else if(cmd==='AT+CC'&&musicMode==='tf'&&playlist.length){selectedTrack=(selectedTrack+1)%playlist.length;updateNowPlayingUI();}
     else if(cmd==='AT+CD'&&musicMode==='tf'&&playlist.length){selectedTrack=(selectedTrack-1+playlist.length)%playlist.length;updateNowPlayingUI();}
     queueAT(cmd);
@@ -513,6 +524,7 @@
         if(finite(rpm))$('stRpm').textContent=rpm.toFixed(1);if(finite(roll))$('stRoll').textContent=fmtSigned(roll,2);
         if(finite(rate))$('stRate').textContent=fmtSigned(rate,1,' °/s');if(finite(target))$('stTargetRpm').textContent=`${target.toFixed(1)} RPM`;if(finite(turn))$('stTurn').textContent=fmtSigned(turn,1,' °/s');
         $('stLink').textContent='BLE在线 / 上行正常';
+        const upNote=$('uplinkNotice');if(upNote){upNote.hidden=true;upNote.style.display='none';}
       }
     }else if(line.startsWith('PIDSTAT,')){
       const p=line.split(',').map(Number);if(p.length>=9){
