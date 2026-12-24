@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#081421">
-<title>BT201 平衡车控制台 · 横版V5</title>
+<title>BT201 平衡车控制台 · 横版V6</title>
 <style>
 :root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
@@ -33,7 +33,7 @@
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand"><small>F401 · 横版 V5</small><b>BT201 控制台</b></div>
+    <div class="brand"><small>F401 · 横版 V6</small><b>BT201 控制台</b></div>
     <div class="conn-box">
       <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
       <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
@@ -45,7 +45,7 @@
       <button class="nav-item" data-page="status"><span class="ico">🔋</span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico">🔗</span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">横版 V5 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+    <div class="side-foot">横版 V6 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -173,7 +173,7 @@
         </div>
       </div>
       <div class="card" style="margin-top:10px">
-        <div class="pid-actions"><button id="sendAllPidBtn" class="btn good">一次下发全部 PID</button><button id="loadDefaultPidBtn" class="btn">恢复本页默认参数</button></div>
+        <div class="pid-actions"><button id="sendAllPidBtn" class="btn good">一次下发全部 PID</button><button id="loadDefaultPidBtn" class="btn">恢复默认并下发</button></div>
         <p class="hint">PID 只在 F401 RAM 中立即生效，不写 Flash；状态页每 0.5 秒回读当前电量和 PID，正在编辑的输入框不会被覆盖。</p>
       </div>
     </section>
@@ -227,8 +227,8 @@
 
     <section id="page-help" class="page">
       <div class="pid-columns">
-        <div class="card"><div class="card-title">连接步骤</div><ol class="help-list"><li>F401和BT201测试板正常供电，BT201红灯快闪。</li><li>手机打开本页面，点“连接 BT201-Car”。</li><li>在系统弹窗中选 BT201-Car，允许附近设备/蓝牙权限。</li><li>连接后左侧状态变绿；进入“蓝牙遥控”测试微动。</li><li>不使用页面时点“断开连接”。</li></ol></div>
-        <div class="card"><div class="card-title">重要说明</div><ol class="help-list"><li>Web Bluetooth必须通过HTTPS或localhost打开；安卓Chrome/Edge支持，iPhone Safari不支持。</li><li>网页连接 BT201-Car 负责车控/PID；系统蓝牙连接 BT201-Audio 负责手机音乐/通话。</li><li>状态电量页可看电量和当前 PID；歌曲名/播放进度暂不显示。</li><li>页面离开、断连或300ms无指令时，F401自动把速度和转向归零，并关闭手机喇叭；不会主动关闭自平衡。</li><li>喇叭按钮为按住长响，松手立即停止。</li></ol></div>
+        <div class="card"><div class="card-title">连接步骤</div><ol class="help-list"><li>F401和BT201测试板正常供电，BT201红灯快闪。</li><li>手机打开本页面，点“连接 BT201-Car”。</li><li>在系统弹窗中选 BT201-Car；若模块恢复过出厂设置，会显示 BT201-BLE，也直接选它。</li><li>连接后左侧状态变绿；进入“蓝牙遥控”测试微动。</li><li>不使用页面时点“断开连接”。</li></ol></div>
+        <div class="card"><div class="card-title">重要说明</div><ol class="help-list"><li>Web Bluetooth必须通过HTTPS或localhost打开；安卓Chrome/Edge支持，iPhone Safari不支持。</li><li>网页连接 BT201-Car（或出厂名 BT201-BLE）负责车控/PID；系统蓝牙连接 BT201-Audio 负责手机音乐/通话。</li><li>状态电量页可看电量和当前 PID；歌曲名/播放进度暂不显示。</li><li>页面离开、断连或300ms无指令时，F401自动把速度和转向归零，并关闭手机喇叭；不会主动关闭自平衡。</li><li>喇叭按钮为按住长响，松手立即停止。</li></ol></div>
       </div>
     </section>
 
@@ -449,7 +449,7 @@
   document.querySelectorAll('[data-base-step]').forEach(btn=>btn.addEventListener('click',()=>{let v=Number($('zeroDeg').value);if(!finite(v))v=0;v=clamp(v+Number(btn.dataset.baseStep),-15,15);$('zeroDeg').value=v.toFixed(2);queueFF1(`BASE,${v.toFixed(3)}\n`,true);addLog(`基准微调：${v.toFixed(2)}°`);}));
   function allPidValues(){return ['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(readNum);}
   $('sendAllPidBtn').addEventListener('click',()=>{try{const v=allPidValues();queueFF1(`PID,${v.join(',')}\n`,true);addLog(`PID全部下发：${v.join(' / ')}`);}catch(e){toast(e.message);}});
-  $('loadDefaultPidBtn').addEventListener('click',()=>{const d={angKp:'0.121',angKi:'0',angKd:'0.008',spdKp:'0.025',spdKi:'0',spdKd:'0.006',spdLimit:'3.5',zeroDeg:'-0.280'};Object.entries(d).forEach(([id,v])=>$(id).value=v);toast('已填入本页默认值，尚未下发');});
+  $('loadDefaultPidBtn').addEventListener('click',()=>{const d={angKp:'0.121',angKi:'0',angKd:'0.008',spdKp:'0.025',spdKi:'0',spdKd:'0.006',spdLimit:'3.5',zeroDeg:'-0.280'};Object.entries(d).forEach(([id,v])=>$(id).value=v);if(!connected){toast('已填入默认值；连接后才能下发');return;}const v=['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(id=>Number(d[id]));queueFF1(`PID,${v.join(',')}\n`,true);addLog(`恢复默认并下发：${v.join(' / ')}`);toast('默认 PID 已下发');});
   /* ---------- 歌单 / 放歌（对应旧自制手柄的歌单页 + 音量） ---------- */
   function loadStoredNumber(key,def,lo,hi){try{const raw=localStorage.getItem(key);if(raw!==null&&raw!==''){const v=Number(raw);if(Number.isFinite(v))return clamp(Math.round(v),lo,hi);}}catch(e){}return def;}
   function loadPlayMode(){try{const v=localStorage.getItem('balancecar_playmode_v1');if(['AT+AC01','AT+AC02','AT+AC03'].includes(v))return v;}catch(e){}return 'AT+AC01';}
