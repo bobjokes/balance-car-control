@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BT201 名称与通话设置</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#eaf4ff;background:#071321}
+*{box-sizing:border-box}body{max-width:760px;margin:0 auto;padding:16px;line-height:1.6}
+h1{font-size:22px;margin:6px 0 4px}p{color:#a9c0db;font-size:14px}.box{background:#10233a;border:1px solid #2a4869;border-radius:14px;padding:14px;margin:12px 0}
+ol{padding-left:22px;margin:8px 0}li{margin:5px 0;color:#c9dcf1;font-size:14px}
+button{border:0;border-radius:11px;padding:12px 15px;font-size:15px;font-weight:800;margin:6px 7px 6px 0;cursor:pointer}
+#connect{background:#188dff;color:#fff}.green{background:#20b86b;color:#fff}.amber{background:#d08a24;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+pre{background:#050e1a;border:1px solid #294664;border-radius:12px;padding:12px;min-height:130px;white-space:pre-wrap;font:13px/1.5 Consolas,monospace;color:#a9d7ff;margin-top:14px}
+b{color:#fff}.warn{color:#ffd28a}.pin{font-family:Consolas,monospace;color:#8fe1d8}
+</style>
+</head>
+<body>
+<h1>BT201 名称与通话设置</h1>
+<div class="box">
+<b>改蓝牙名并开启通话：</b>
+<ol>
+<li>手机 Chrome/Edge 打开本页，点“连接 BT201”。选 <b>BT201-Car</b>；若显示出厂名 <b>BT201-BLE</b> 也直接选。</li>
+<li>点“改名 + 开启通话”。会依次发送 <span class="pin">AT+BMBT201-Car</span>、<span class="pin">AT+BDBT201-Audio</span>、<span class="pin">AT+B201</span>、<span class="pin">AT+CZ</span>。</li>
+<li>模块会自动断开并重启。请再给 BT201 彻底断电 3～5 秒后上电。</li>
+<li>在手机系统蓝牙里删除旧记录 <b>BT201-BLE</b>、<b>BT201-AUDIO</b>，再重新搜索，才会显示新名字。</li>
+</ol>
+<p class="warn">改完名后不需要再点“恢复出厂”，否则名称会重新变回 BT201-BLE / BT201-AUDIO。</p>
+</div>
+<div class="box">
+<b>咪头通话硬件：</b>用测试板“通话电路”里的两针驻极体咪头（-38dB）；长脚/正极接 C20 104 → U3 第 6 脚 MIC/IR，同时经 R14 6.2k 接到 DACVDD（3.3V），负极接 GND。左下角 3 针 <span class="pin">MIC/IR</span> 是 IR 接收头接口，不要拿来接咪头。
+</div>
+<button id="connect">连接 BT201</button>
+<button id="rename" class="green" disabled>改名 + 开启通话</button>
+<button id="call" class="amber" disabled>只开启通话 AT+B201</button>
+<pre id="log">等待连接…</pre>
+<script>
+(() => {
+  const SERVICE='0000fff0-0000-1000-8000-00805f9b34fb';
+  const CHAR_FFF3='0000fff3-0000-1000-8000-00805f9b34fb';
+  const enc=new TextEncoder();
+  let device=null,charAt=null,connected=false,busy=false;
+  const logEl=document.getElementById('log'),renameBtn=document.getElementById('rename'),callBtn=document.getElementById('call'),connBtn=document.getElementById('connect');
+  function log(s){logEl.textContent+='\n'+s;logEl.scrollTop=logEl.scrollHeight;}
+  function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+  function setButtons(){renameBtn.disabled=!connected||busy;callBtn.disabled=!connected||busy;}
+  async function connect(){
+    if(!navigator.bluetooth){log('当前浏览器不支持 Web Bluetooth，请用安卓 Chrome/Edge。');return;}
+    try{
+      logEl.textContent='正在选择设备…';
+      device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'BT201-Car'},{namePrefix:'BT201-BLE'}],optionalServices:[SERVICE]});
+      device.addEventListener('gattserverdisconnected',()=>{connected=false;charAt=null;setButtons();log('BLE 已断开。');});
+      const server=await device.gatt.connect();
+      const service=await server.getPrimaryService(SERVICE);
+      charAt=await service.getCharacteristic(CHAR_FFF3);
+      connected=true;setButtons();log('已连接 BT201，可以设置。');
+    }catch(e){log('连接失败：'+e.message);}
+  }
+  async function writeAT(text,allowDisconnect=false){
+    const data=enc.encode(text);
+    let lastErr=null;
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        if(charAt.properties&&charAt.properties.write&&charAt.writeValue)await charAt.writeValue(data);
+        else await charAt.writeValueWithoutResponse(data);
+        log('[AT] '+text);return;
+      }catch(e){lastErr=e;if(!connected&&allowDisconnect)return;if(attempt===0)await sleep(180);}
+    }
+    throw lastErr||new Error('写入失败');
+  }
+  async function runSequence(commands){
+    if(!connected||busy)return;
+    busy=true;setButtons();
+    try{
+      for(const cmd of commands){await writeAT(cmd);await sleep(260);}
+      log('设置已发送，正在软复位…');
+      try{await writeAT('AT+CZ',true);}catch(e){log('AT+CZ 已触发复位（BLE 断开属正常）');}
+      log('完成：请给 BT201 彻底断电 3～5 秒，再删除手机旧配对记录并重新搜索。');
+    }catch(e){log('发送失败：'+e.message+'；请重连后再试。');}
+    busy=false;setButtons();
+  }
+  connBtn.addEventListener('click',connect);
+  renameBtn.addEventListener('click',()=>runSequence(['AT+BMBT201-Car','AT+BDBT201-Audio','AT+B201']));
+  callBtn.addEventListener('click',()=>runSequence(['AT+B201']));
+})();
+</script>
+</body>
+</html>
