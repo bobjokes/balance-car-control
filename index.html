@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#081421">
-<title>BT201 平衡车控制台 · 横版V9</title>
+<title>BT201 平衡车控制台 · 横版V10</title>
 <style>
 :root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
@@ -33,7 +33,7 @@
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand"><small>F401 · 横版 V9</small><b>BT201 控制台</b></div>
+    <div class="brand"><small>F401 · 横版 V10</small><b>BT201 控制台</b></div>
     <div class="conn-box">
       <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
       <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
@@ -45,7 +45,7 @@
       <button class="nav-item" data-page="status"><span class="ico">🔋</span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico">🔗</span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">横版 V9 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+    <div class="side-foot">横版 V10 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -205,6 +205,18 @@
           </div>
           <p class="hint">页面通过 BLE 让 BT201 发起/接听/挂断 HFP 通话；声音走 BT201 喇叭和咪头，网页本身不采集麦克风。来电可点“接听”，通话中点“挂断”。</p>
         </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-title">氛围灯 <small>F401 四颗灯珠</small></div>
+          <div class="mode-row" id="lightModeRow">
+            <button class="btn small active" data-light-mode="1">行车灯</button>
+            <button class="btn small" data-light-mode="0">关闭</button>
+            <button class="btn small" data-light-mode="2">呼吸</button>
+            <button class="btn small" data-light-mode="3">流水</button>
+            <button class="btn small" data-light-mode="4">彩虹</button>
+            <button class="btn small" data-light-mode="5">快闪</button>
+          </div>
+          <p class="hint">行车灯：前进亮前两颗白灯，后退亮后两颗红灯，原地显示低亮位置灯。故障时仍优先红灯闪烁。</p>
+        </div>
       </div>
       <div class="card playlist-card">
         <div class="card-title">歌单 <small>与“蓝牙遥控”页下滑歌单共用 · 点名字可改，点 ▶ 播放这一首</small></div>
@@ -257,6 +269,7 @@
   const CHAR_FFF2 = '0000fff2-0000-1000-8000-00805f9b34fb';
   const CHAR_FFF3 = '0000fff3-0000-1000-8000-00805f9b34fb';
   const GEARS = {1:{rpm:80,turn:80},2:{rpm:160,turn:100},3:{rpm:240,turn:120}};
+  const LIGHT_NAMES = {0:'关闭',1:'行车灯',2:'呼吸',3:'流水',4:'彩虹',5:'快闪'};
   const PAGE_META = {
     drive:['蓝牙遥控','双摇杆、档位、微调、灵敏度、喇叭；下滑有歌单与放歌'],
     pid:['PID 调试','角度环、速度环、限幅、平衡基准分开下发'],
@@ -276,6 +289,7 @@
   const DEFAULT_PLAYLIST=['周杰伦 - 稻香','周杰伦 - 兰亭序','周杰伦 - 晴天'];
   /* 当前 TF 卡实测物理顺序：1~6 是提示音，7=稻香 8=兰亭序 9=晴天 */
   const DEFAULT_TRACK_MAP=[7,8,9];
+  let lightMode=loadStoredNumber('balancecar_lightmode_v1',1,0,5);
   let playlist=loadPlaylist(), trackMap=loadTrackMap(playlist.length), selectedTrack=0, musicVolume=loadStoredNumber('balancecar_volume_v3',8,0,30), playState='idle', musicMode='unknown', playMode=loadPlayMode();
   let tfSwitching=false, pendingTfTrack=null;
   let ff1Busy=false, pendingDrive=null, atBusy=false, gattBusy=false;
@@ -325,7 +339,7 @@
         if(!ch)continue;
         try{if(ch.properties.notify||ch.properties.indicate){ch.addEventListener('characteristicvaluechanged',onNotify);await ch.startNotifications();}}catch(err){addLog(`通知订阅失败：${err.message}`);}
       }
-      setConnected(true);addLog('已连接BT201-Car');addLog(`FFF3属性: write=${!!(charAt.properties&&charAt.properties.write)} noResp=${!!(charAt.properties&&charAt.properties.writeWithoutResponse)}`);toast('BT201-Car 已连接');$('stLink').textContent='BLE已连接 / 等待上行'
+      setConnected(true);addLog('已连接BT201-Car');queueFF1(`LIGHT,${lightMode}\n`,true);addLog(`氛围灯同步：${LIGHT_NAMES[lightMode]||lightMode}`);addLog(`FFF3属性: write=${!!(charAt.properties&&charAt.properties.write)} noResp=${!!(charAt.properties&&charAt.properties.writeWithoutResponse)}`);toast('BT201-Car 已连接');$('stLink').textContent='BLE已连接 / 等待上行'
     }catch(err){setConnected(false);statusDot.className='dot err';statusText.textContent='连接失败';addLog(`连接失败：${err.message}`);toast('连接失败：'+err.message);}
   }
 
@@ -463,6 +477,14 @@
   function allPidValues(){return ['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(readNum);}
   $('sendAllPidBtn').addEventListener('click',()=>{try{const v=allPidValues();queueFF1(`PID,${v.join(',')}\n`,true);addLog(`PID全部下发：${v.join(' / ')}`);}catch(e){toast(e.message);}});
   $('loadDefaultPidBtn').addEventListener('click',()=>{const d={angKp:'0.121',angKi:'0',angKd:'0.008',spdKp:'0.025',spdKi:'0',spdKd:'0.006',spdLimit:'3.5',zeroDeg:'-0.280'};pidUiHoldUntil=Date.now()+3000;Object.entries(d).forEach(([id,v])=>$(id).value=v);if(!connected){toast('已填入默认值；连接后才能下发');return;}const v=['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(id=>Number(d[id]));queueFF1(`PID,${v.join(',')}\n`,true);addLog(`恢复默认并下发：${v.join(' / ')}`);toast('默认 PID 已下发');});
+  function syncLightModeUI(){document.querySelectorAll('[data-light-mode]').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.lightMode)===lightMode));}
+  function setLightMode(mode,notify=true){
+    lightMode=clamp(Math.round(Number(mode)||0),0,5);saveStoredValue('balancecar_lightmode_v1',lightMode);syncLightModeUI();
+    if(!connected){toast(`已选择${LIGHT_NAMES[lightMode]}，连接后自动生效`);return;}
+    if(notify){queueFF1(`LIGHT,${lightMode}\n`,true);addLog(`氛围灯：${LIGHT_NAMES[lightMode]}`);toast(`氛围灯：${LIGHT_NAMES[lightMode]}`);}
+  }
+  document.querySelectorAll('[data-light-mode]').forEach(btn=>btn.addEventListener('click',()=>setLightMode(Number(btn.dataset.lightMode),true)));
+
   /* ---------- 歌单 / 放歌（对应旧自制手柄的歌单页 + 音量） ---------- */
   function loadStoredNumber(key,def,lo,hi){try{const raw=localStorage.getItem(key);if(raw!==null&&raw!==''){const v=Number(raw);if(Number.isFinite(v))return clamp(Math.round(v),lo,hi);}}catch(e){}return def;}
   function loadPlayMode(){try{const v=localStorage.getItem('balancecar_playmode_v1');if(['AT+AC01','AT+AC02','AT+AC03'].includes(v))return v;}catch(e){}return 'AT+AC01';}
@@ -647,7 +669,7 @@
   if(forceLandscapeMedia.addEventListener)forceLandscapeMedia.addEventListener('change',onOrientationModeChange);
   else if(forceLandscapeMedia.addListener)forceLandscapeMedia.addListener(onOrientationModeChange);
   window.addEventListener('orientationchange',()=>setTimeout(onOrientationModeChange,80));
-  selectGear(1);syncTrimUI();updateDriveTargets();showPage('drive');
+  syncLightModeUI();selectGear(1);syncTrimUI();updateDriveTargets();showPage('drive');
 })();
 </script>
 </body>
