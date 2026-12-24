@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#081421">
-<title>BT201 平衡车控制台 · 横版V8</title>
+<title>BT201 平衡车控制台 · 横版V9</title>
 <style>
 :root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
@@ -33,7 +33,7 @@
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand"><small>F401 · 横版 V8</small><b>BT201 控制台</b></div>
+    <div class="brand"><small>F401 · 横版 V9</small><b>BT201 控制台</b></div>
     <div class="conn-box">
       <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
       <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
@@ -42,11 +42,10 @@
       <button class="nav-item active" data-page="drive"><span class="ico">🕹️</span><span>蓝牙遥控</span></button>
       <button class="nav-item" data-page="pid"><span class="ico">🧪</span><span>PID 调试</span></button>
       <button class="nav-item" data-page="music"><span class="ico">🎵</span><span>音乐音箱</span></button>
-      <button class="nav-item" data-page="talk"><span class="ico">📞</span><span>对讲通话</span></button>
       <button class="nav-item" data-page="status"><span class="ico">🔋</span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico">🔗</span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">横版 V8 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+    <div class="side-foot">横版 V9 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -193,6 +192,19 @@
           <div class="card-title">作为音箱 <small>手机音频独立配对</small></div>
           <div class="spk-guide"><b>手机音乐 / 音箱模式：</b><br>1. 手机系统蓝牙配对并连接 <b>BT201-Audio</b><br>2. 网页继续连接 <b>BT201-Car</b><br>3. 点“手机音乐模式”，在手机播放音乐<br>4. 车控和手机放歌可以同时使用<br><br><b>TF 卡模式：</b>TF 卡插在 BT201 上，点“TF卡音乐”或到“蓝牙遥控”页下滑点歌单 ▶；TF 卡播放时系统蓝牙只保留 BT201-Car，不要同时连 BT201-Audio。<br><br><b>注意：</b>电量/PID 可回读；歌曲名和播放进度不显示，播放中/暂停为页面标记。</div>
         </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-title">对讲通话 <small>BT201-HFP / 咪头 / 喇叭</small></div>
+          <div class="notice warn" style="margin-bottom:8px">普通手机电话经 BT201 音频口收发，不是离线对讲机。需手机系统蓝牙已连接 <b>BT201-Audio</b>，并执行过“开启通话 AT+B201”。</div>
+          <div class="base-line">
+            <div class="field"><label>对方手机号</label><input id="talkNumber" type="tel" inputmode="tel" placeholder="例如 13800138000"></div>
+            <button id="talkCallBtn" class="btn primary">📞 拨打</button>
+          </div>
+          <div class="pid-actions">
+            <button id="talkAnswerBtn" class="btn good">接听</button>
+            <button id="talkHangupBtn" class="btn danger">挂断</button>
+          </div>
+          <p class="hint">页面通过 BLE 让 BT201 发起/接听/挂断 HFP 通话；声音走 BT201 喇叭和咪头，网页本身不采集麦克风。来电可点“接听”，通话中点“挂断”。</p>
+        </div>
       </div>
       <div class="card playlist-card">
         <div class="card-title">歌单 <small>与“蓝牙遥控”页下滑歌单共用 · 点名字可改，点 ▶ 播放这一首</small></div>
@@ -207,31 +219,6 @@
             <button class="btn small" data-pl-action="reset">恢复默认</button>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section id="page-talk" class="page">
-      <div class="card">
-        <div class="card-title">对讲通话 <small>BT201-HFP / 咪头 / 喇叭</small></div>
-        <div class="notice warn">这是普通手机电话经 BT201 音频口收发，不是脱离手机的离线对讲机。使用前手机系统蓝牙必须已连接 BT201-Audio，并在设置页执行过“开启通话”。</div>
-        <div class="base-line">
-          <div class="field"><label>对方手机号</label><input id="talkNumber" type="tel" inputmode="tel" placeholder="例如 13800138000"></div>
-          <button id="talkCallBtn" class="btn primary">📞 拨打</button>
-        </div>
-        <div class="pid-actions">
-          <button id="talkAnswerBtn" class="btn good">接听</button>
-          <button id="talkHangupBtn" class="btn danger">挂断</button>
-        </div>
-        <p class="hint">页面通过 BLE 让 BT201 发起/接听/挂断 HFP 通话。通话声音走 BT201 的喇叭与咪头，网页本身不采集麦克风。</p>
-      </div>
-      <div class="card">
-        <div class="card-title">使用前检查</div>
-        <ol class="help-list">
-          <li>手机系统蓝牙已连接 <b>BT201-Audio</b>，且权限允许通话音频。</li>
-          <li>主页面 BLE 已连接 <b>BT201-Car</b> 或 <b>BT201-BLE</b>。</li>
-          <li>已在 BT201 设置页发送过“开启通话 AT+B201”，并断电重启过一次。</li>
-          <li>输入对方手机号后点“拨打”；来电可点“接听”，通话中点“挂断”。</li>
-        </ol>
       </div>
     </section>
 
@@ -274,7 +261,6 @@
     drive:['蓝牙遥控','双摇杆、档位、微调、灵敏度、喇叭；下滑有歌单与放歌'],
     pid:['PID 调试','角度环、速度环、限幅、平衡基准分开下发'],
     music:['音乐与音箱','TF卡/手机音频/歌单/音量/车喇叭'],
-    talk:['对讲通话','通过 BT201 HFP 拨号、接听、挂断；声音走喇叭和咪头'],
     status:['状态电量','车辆电量、姿态、速度、当前PID统一显示'],
     help:['连接帮助','Web Bluetooth权限、页面操作和安全保护']
   };
