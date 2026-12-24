@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#081421">
+<title>BT201 平衡车控制台 · 横版V12</title>
+<style>
+:root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
+.layout{display:grid;grid-template-columns:168px minmax(0,1fr);width:100%;height:100dvh;background:radial-gradient(circle at 35% 0,#163453 0,var(--bg) 46%)}
+.sidebar{height:100dvh;padding:12px 10px;background:linear-gradient(180deg,#0d1b2d,#08131f);border-right:1px solid #20364f;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.brand{padding:4px 4px 2px}.brand small{display:block;font-size:9px;letter-spacing:.16em;color:var(--cyan);font-weight:900}.brand b{display:block;font-size:18px;line-height:1.15;margin-top:3px;white-space:nowrap}
+.conn-box{background:rgba(12,29,49,.9);border:1px solid var(--line);border-radius:14px;padding:9px 10px}.conn-line{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800}.dot{width:9px;height:9px;border-radius:50%;background:#66788d;box-shadow:0 0 0 4px rgba(102,120,141,.13);flex:none}.dot.on{background:var(--green);box-shadow:0 0 0 4px rgba(68,209,125,.13),0 0 12px rgba(68,209,125,.55)}.dot.err{background:var(--red);box-shadow:0 0 0 4px rgba(255,104,104,.14)}.conn-box .btn{width:100%;margin-top:8px}
+.nav{display:flex;flex-direction:column;gap:6px;margin-top:2px}.nav-item{border:1px solid transparent;background:transparent;color:#afc3dc;border-radius:13px;padding:10px;text-align:left;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:750;transition:.15s}.nav-item .ico{width:24px;text-align:center;font-size:16px}.nav-item.active{background:linear-gradient(135deg,rgba(42,143,255,.26),rgba(46,215,200,.15));border-color:rgba(74,174,255,.35);color:white}.nav-item:active{transform:scale(.985)}
+.side-foot{margin-top:auto;border-top:1px solid #1d334c;padding:9px 4px 2px;color:var(--dim);font-size:10px;line-height:1.55}
+.main{height:100dvh;overflow:auto;padding:10px 14px 16px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-bottom:9px}.page-title{font-size:20px;font-weight:900;line-height:1.1}.page-sub{font-size:11px;color:var(--muted);margin-top:3px}.top-right{display:flex;align-items:center;gap:9px;min-width:0}.last-tx{font:10px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:9px 12px;font-size:13px;font-weight:800;transition:.15s;touch-action:manipulation}.btn:active{transform:scale(.975)}.btn.primary{background:linear-gradient(135deg,#1689ff,#1fc8bd);border-color:transparent;box-shadow:0 7px 18px rgba(25,159,255,.26)}.btn.good{background:rgba(68,209,125,.12);border-color:rgba(68,209,125,.4);color:#9bf0b9}.btn.danger{background:rgba(255,104,104,.12);border-color:rgba(255,104,104,.4);color:#ffadad}.btn.warn{background:rgba(255,200,90,.11);border-color:rgba(255,200,90,.38);color:#ffe0a0}.btn.small{padding:7px 9px;font-size:12px;border-radius:10px}.btn.active{background:linear-gradient(135deg,#168bff,#18c5b7);border-color:transparent;color:#fff}
+.card{background:linear-gradient(180deg,rgba(22,39,62,.97),rgba(13,28,48,.97));border:1px solid var(--line);border-radius:17px;padding:12px;box-shadow:var(--shadow)}.card+.card{margin-top:10px}.card-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px;font-weight:900;margin-bottom:10px}.card-title small{font-size:10px;color:var(--muted);font-weight:500}.notice{padding:9px 11px;border-radius:12px;font-size:11px;line-height:1.5;border:1px solid;margin-bottom:9px}.notice.warn{background:rgba(255,200,90,.08);border-color:rgba(255,200,90,.35);color:#ffe3a2}.notice.bad{background:rgba(255,104,104,.09);border-color:rgba(255,104,104,.4);color:#ffb3b3}.notice.good{background:rgba(68,209,125,.08);border-color:rgba(68,209,125,.32);color:#a5efbe}.page{display:none}.page.active{display:block}
+.gamepad{display:flex;flex-direction:column;gap:10px}.pad-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:10px;align-items:stretch}.pad-top .card+.card{margin-top:0}.pad-tune{display:grid;grid-template-columns:minmax(165px,1fr) minmax(165px,1fr) minmax(220px,1.25fr) auto;gap:8px;align-items:stretch}.pad-tune .subcard{display:flex;flex-direction:column;justify-content:center}.pad-reset{align-self:stretch;padding:8px 12px}.sticks-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.72fr) minmax(0,1fr);gap:10px;align-items:stretch}.stick-pod{background:linear-gradient(180deg,rgba(22,39,62,.97),rgba(13,28,48,.97));border:1px solid var(--line);border-radius:20px;padding:11px 12px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center}.stick-head{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}.stick-head b{font-size:14px;font-weight:900}.stick-head small{font-size:10px;color:var(--muted)}.pad-center{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}.pad-center .metric b{font-size:22px}.pad-center .hint{text-align:center;margin:0}.joystick{position:relative;width:min(23vw,200px);max-width:200px;aspect-ratio:1/1;min-width:140px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#1d385b 0,#0b182a 68%);border:1px solid #36577e;box-shadow:inset 0 0 28px rgba(0,0,0,.36),0 10px 25px rgba(0,0,0,.28);touch-action:none;user-select:none;overflow:hidden;margin:2px auto 4px}.joystick:before{content:"";position:absolute;background:rgba(114,161,211,.22);pointer-events:none}.joystick.axis-y:before{top:9%;bottom:9%;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,rgba(95,183,255,.38),transparent)}.joystick.axis-x:before{left:9%;right:9%;top:50%;height:2px;transform:translateY(-50%);background:linear-gradient(90deg,transparent,rgba(95,183,255,.38),transparent)}.joy-ring{position:absolute;inset:20%;border-radius:50%;border:1px dashed rgba(95,183,255,.32);pointer-events:none}.knob{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle at 34% 27%,#c5edff,#2e9ff7 47%,#1765ad 100%);border:2px solid rgba(255,255,255,.72);box-shadow:0 8px 22px rgba(0,113,255,.5);transform:translate(-50%,-50%);pointer-events:none}.axis-tag{position:absolute;color:#9fb8d6;font-size:10px;font-weight:800;letter-spacing:.04em;pointer-events:none;z-index:1}.axis-tag.top{top:5%;left:50%;transform:translateX(-50%)}.axis-tag.bottom{bottom:5%;left:50%;transform:translateX(-50%)}.axis-tag.left{left:5%;top:50%;transform:translateY(-50%)}.axis-tag.right{right:5%;top:50%;transform:translateY(-50%)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%}.metric{background:rgba(5,14,26,.48);border:1px solid rgba(69,103,143,.45);border-radius:12px;padding:8px 9px}.metric small{display:block;color:var(--muted);font-size:9px}.metric b{display:block;margin-top:3px;font:800 18px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace}
+.gear-row,.music-row,.mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.control-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.subcard{background:rgba(7,17,31,.42);border:1px solid rgba(69,103,143,.4);border-radius:13px;padding:9px}.subcard h3{margin:0 0 7px;font-size:11px;color:#cbdaf0;font-weight:800}.stepper{display:grid;grid-template-columns:38px 1fr 38px;gap:6px;align-items:center}.stepper b{text-align:center;font:800 14px ui-monospace,SFMono-Regular,Consolas,monospace;color:#e9f4ff}.slider-line{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}input[type=range]{width:100%;accent-color:#31d4c6;height:24px}.value-badge{min-width:48px;text-align:right;font:800 12px ui-monospace,SFMono-Regular,Consolas,monospace;color:#8fe1d8}
+.action-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:8px}.horn-btn{font-size:15px;padding:11px 10px}.hint{color:var(--muted);font-size:10px;line-height:1.55;margin:7px 0 0}.pid-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pid-grid.speed{grid-template-columns:repeat(4,minmax(0,1fr))}.field{background:rgba(7,16,30,.5);border:1px solid rgba(69,103,143,.42);border-radius:11px;padding:7px 8px}.field label{display:block;color:var(--muted);font-size:9px;margin-bottom:3px}.field input{width:100%;border:0;outline:0;background:transparent;color:var(--text);font:800 15px ui-monospace,SFMono-Regular,Consolas,monospace}.pid-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pid-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.base-line{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.quick-bases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.music-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:10px}.music-main{display:flex;flex-direction:column;gap:9px}.music-play{font-size:17px;padding:14px}.music-row .btn{min-height:42px}.volume-box{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center}.spk-guide{background:rgba(7,17,31,.45);border:1px dashed #36577b;border-radius:13px;padding:11px;color:#bfd1e8;font-size:11px;line-height:1.65}
+.status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.status-card{background:linear-gradient(160deg,rgba(26,49,78,.95),rgba(11,26,46,.95));border:1px solid var(--line);border-radius:15px;padding:11px;min-height:86px}.status-card small{display:block;color:var(--muted);font-size:10px}.status-card b{display:block;font:900 23px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace;margin-top:8px}.status-card span{display:block;color:var(--dim);font-size:10px;margin-top:5px}.battery-wrap{margin-top:10px;display:flex;align-items:center;gap:10px}.battery-bar{flex:1;height:11px;border:1px solid #45678f;border-radius:999px;background:#08131f;overflow:hidden;padding:2px}.battery-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#33d6c5,#4caaff);transition:width .3s}.status-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}.detail{background:rgba(7,17,31,.45);border:1px solid rgba(69,103,143,.42);border-radius:12px;padding:9px 10px}.detail small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.detail b{font:800 13px ui-monospace,SFMono-Regular,Consolas,monospace;color:#dfeeff}.help-list{margin:0;padding-left:19px;color:#c5d6eb;font-size:12px;line-height:1.8}.log{font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#a9c1df;background:#06101c;border:1px solid #243a58;border-radius:11px;padding:9px;max-height:110px;overflow:auto;white-space:pre-wrap;margin:0}
+.playlist-card{margin-top:10px}.player-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:10px;align-items:start}.player-side{display:flex;flex-direction:column;gap:8px;min-width:0}.now-playing{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,rgba(42,143,255,.18),rgba(46,215,200,.08));border:1px solid rgba(74,174,255,.35);border-radius:14px;padding:10px 12px;min-width:0}.now-playing-text{min-width:0}.now-playing small{display:block;color:var(--muted);font-size:10px}.now-playing b{display:block;font-size:16px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now-playing span{display:block;color:var(--muted);font-size:10px;margin-top:3px}.play-badge{flex:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;color:#bfe7ff;background:rgba(7,17,31,.55)}.play-badge.playing{color:#9bf0b9;border-color:rgba(68,209,125,.45);background:rgba(68,209,125,.12)}.play-badge.paused{color:#ffe0a0;border-color:rgba(255,200,90,.45);background:rgba(255,200,90,.10)}.transport-row{display:grid;grid-template-columns:1fr 1.25fr 1.05fr 1fr .8fr;gap:6px}.transport-row .btn{padding:9px 6px;font-size:12px}.player-row{display:grid;grid-template-columns:1fr;gap:8px}.vol-stepper{display:grid;grid-template-columns:34px 1fr 34px;gap:6px;align-items:center}.vol-stepper .btn{padding:6px 0}.value-badge-inline{float:right;color:#8fe1d8;font:800 11px ui-monospace,SFMono-Regular,Consolas,monospace}.player-modes{grid-template-columns:repeat(4,1fr)}.player-modes .btn.active{background:linear-gradient(135deg,#168bff,#18c5b7);border-color:transparent;color:#fff}.playlist-side{display:flex;flex-direction:column;gap:7px;min-width:0}.playlist-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;font-weight:900}.playlist-head small{color:var(--muted);font-size:10px;font-weight:500}.badge{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:999px;background:rgba(63,169,255,.16);color:#9ad4ff;font-size:10px;font-weight:800}.playlist{display:flex;flex-direction:column;gap:5px;max-height:228px;overflow:auto;padding-right:2px}.music-playlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:260px}.track-row{display:grid;grid-template-columns:32px minmax(0,1fr) 52px 38px;gap:5px;align-items:center;background:rgba(7,17,31,.46);border:1px solid rgba(69,103,143,.38);border-radius:11px;padding:5px 6px;transition:.15s}.track-row.selected{border-color:rgba(74,174,255,.65);background:linear-gradient(135deg,rgba(42,143,255,.20),rgba(46,215,200,.08));box-shadow:inset 3px 0 0 #43b9ff}.track-select{border:0;background:transparent;color:#9fc4ee;font:800 12px ui-monospace,SFMono-Regular,Consolas,monospace;cursor:pointer;padding:6px 0;text-align:center}.track-name{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:13px;font-weight:700;padding:6px 2px}.track-name:focus{background:rgba(63,169,255,.10);border-radius:6px}.track-idx{width:100%;min-width:0;border:1px solid rgba(69,103,143,.55);border-radius:8px;outline:0;background:rgba(5,14,26,.62);color:#9ad4ff;font:800 12px ui-monospace,SFMono-Regular,Consolas,monospace;padding:6px 2px;text-align:center}.track-idx:focus{border-color:rgba(95,183,255,.85);background:rgba(63,169,255,.12)}.track-idx::-webkit-inner-spin-button,.track-idx::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.track-row.selected .track-name{color:#fff}.track-play{padding:5px 0;font-size:11px;border-radius:8px;min-width:0}.track-play:active{transform:scale(.95)}.playlist-tools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.playlist-tools .btn{padding:6px 4px;font-size:10px}.toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:rgba(8,18,31,.96);border:1px solid #3a5e87;color:#e9f4ff;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:700;transition:.22s;z-index:50;box-shadow:var(--shadow)}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1180px){.player-grid{grid-template-columns:1fr}.playlist{max-height:280px}.music-playlist{grid-template-columns:1fr}}
+@media(max-height:430px) and (orientation:landscape), (max-width:760px) and (orientation:portrait){.layout{grid-template-columns:132px minmax(0,1fr)}.sidebar{padding:7px 8px;gap:5px}.brand b{font-size:15px}.brand small{font-size:8px}.conn-box{padding:6px 7px}.conn-box .btn{margin-top:4px;padding:5px 7px;font-size:10px}.nav{gap:3px}.nav-item{padding:6px 7px;font-size:11px}.main{padding:6px 8px 8px}.topbar{min-height:32px;margin-bottom:4px}.page-title{font-size:16px}.page-sub{display:none}.card{padding:7px 9px;border-radius:14px}.card-title{font-size:12px;margin-bottom:5px}.card-title small{font-size:9px}.gamepad{gap:6px}.pad-top{gap:7px}.gear-row{gap:5px}.pad-top .btn.small{padding:6px 7px;font-size:11px}.pad-top .hint{display:none}.action-grid{gap:5px}.action-grid .btn{padding:6px 7px;font-size:11px}.horn-btn{font-size:12px;padding:6px 7px}.pad-tune{gap:6px}.pad-tune .subcard{padding:6px 7px;border-radius:10px}.pad-tune .subcard h3{margin:0 0 4px;font-size:10px}.pad-tune .stepper{grid-template-columns:30px 1fr 30px;gap:4px}.pad-tune .stepper b{font-size:12px}.pad-tune .btn.small{padding:5px 6px;font-size:11px}.pad-tune .value-badge{min-width:38px;font-size:11px}.pad-reset{padding:6px 7px;font-size:11px}.sticks-row{gap:7px}.stick-pod{padding:7px 8px 8px;border-radius:15px}.stick-head{margin-bottom:4px}.stick-head b{font-size:12px}.stick-head small{font-size:9px}.joystick{width:min(17vw,124px);min-width:108px;margin:0 auto}.pad-center{gap:5px}.pad-center .metric{padding:5px 7px}.pad-center .metric b{font-size:17px}.pad-center .metric small{font-size:8px}.pad-center .hint{display:none}.status-card{min-height:72px;padding:9px}.status-card b{font-size:20px;margin-top:6px}.pid-columns{grid-template-columns:1fr}}
+@media(max-width:760px) and (orientation:portrait){html,body{width:100%;height:100%;overflow:hidden}body{position:fixed;top:0;left:0;width:100vh;width:100dvh;height:100vw;transform:rotate(90deg) translateY(-100%);-webkit-transform:rotate(90deg) translateY(-100%);transform-origin:top left;-webkit-transform-origin:top left;overflow:hidden}.layout,.sidebar,.main{height:100%}.layout{width:100%}.joystick{width:min(17vh,124px);min-width:108px}}
+@media (max-height:430px) and (orientation:landscape) and (max-width:720px), (max-width:760px) and (orientation:portrait) and (max-height:680px){.pad-tune{grid-template-columns:repeat(2,minmax(0,1fr))}.pad-reset{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><small>F401 · 横版 V12</small><b>BT201 控制台</b></div>
+    <div class="conn-box">
+      <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
+      <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-page="drive"><span class="ico">🕹️</span><span>蓝牙遥控</span></button>
+      <button class="nav-item" data-page="pid"><span class="ico">🧪</span><span>PID 调试</span></button>
+      <button class="nav-item" data-page="music"><span class="ico">🎵</span><span>音乐音箱</span></button>
+      <button class="nav-item" data-page="status"><span class="ico">🔋</span><span>状态电量</span></button>
+      <button class="nav-item" data-page="help"><span class="ico">🔗</span><span>连接帮助</span></button>
+    </nav>
+    <div class="side-foot">横版 V12 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div><div id="pageTitle" class="page-title">蓝牙遥控</div><div id="pageSub" class="page-sub">双摇杆、档位、微调、灵敏度、喇叭；下滑有歌单与放歌</div></div>
+      <div class="top-right"><div id="lastTx" class="last-tx">等待连接 BT201-Car</div></div>
+    </div>
+    <div id="supportNotice" class="notice bad" hidden></div>
+
+    <section id="page-drive" class="page active">
+      <div class="gamepad">
+        <div class="pad-top">
+          <div class="card">
+            <div class="card-title">速度档位 <small id="gearInfo">1档 · 80 RPM / 80°/s</small></div>
+            <div class="gear-row" id="gearRow">
+              <button class="btn small active" data-gear="1">1档 慢</button>
+              <button class="btn small" data-gear="2">2档 中</button>
+              <button class="btn small" data-gear="3">3档 快</button>
+            </div>
+            <p class="hint">档位与手柄一致（RPM / °/s）：1档 80/80，2档 160/100，3档 240/120。</p>
+          </div>
+          <div class="card">
+            <div class="card-title">功能键 <small>喇叭按住长响 · 自平衡可开关</small></div>
+            <div class="action-grid">
+              <button id="hornBtn" class="btn warn horn-btn">🔊 按住喇叭</button>
+              <button id="stopBtn" class="btn">停车 · 保持平衡</button>
+              <button id="balanceOnBtn" class="btn good">启动自平衡</button>
+              <button id="balanceOffBtn" class="btn danger">关闭自平衡</button>
+            </div>
+          </div>
+        </div>
+        <div class="pad-tune">
+          <div class="subcard"><h3>速度微调</h3><div class="stepper"><button id="speedTrimMinus" class="btn small">−5</button><b id="speedTrimVal">+0 RPM</b><button id="speedTrimPlus" class="btn small">+5</button></div></div>
+          <div class="subcard"><h3>转向中心微调</h3><div class="stepper"><button id="turnTrimMinus" class="btn small">−5</button><b id="turnTrimVal">+0 °/s</b><button id="turnTrimPlus" class="btn small">+5</button></div></div>
+          <div class="subcard"><h3>转向灵敏度</h3><div class="slider-line"><input id="turnSensitivity" type="range" min="40" max="160" step="5" value="100"><span id="turnSensitivityVal" class="value-badge">100%</span></div></div>
+          <button id="resetTrimBtn" class="btn small pad-reset">微调与灵敏度复位</button>
+        </div>
+        <div class="sticks-row">
+          <div class="stick-pod stick-left">
+            <div class="stick-head"><b>左摇杆 · 前后</b><small>上下推</small></div>
+            <div id="joystickL" class="joystick axis-y" aria-label="左摇杆：前后">
+              <div class="joy-ring"></div><span class="axis-tag top">前进</span><span class="axis-tag bottom">后退</span><div id="knobL" class="knob"></div>
+            </div>
+          </div>
+          <div class="pad-center">
+            <div class="metric"><small>目标速度</small><b id="speedVal">0</b><small>RPM</small></div>
+            <div class="metric"><small>目标转向</small><b id="turnVal">0</b><small>°/s</small></div>
+            <p class="hint">左摇杆上下管前后，右摇杆左右管转向，可两指同时操作。离开页面、断连或300ms无指令时自动归零，不关闭自平衡。</p>
+          </div>
+          <div class="stick-pod stick-right">
+            <div class="stick-head"><b>右摇杆 · 左右</b><small>左右推</small></div>
+            <div id="joystickR" class="joystick axis-x" aria-label="右摇杆：转向">
+              <div class="joy-ring"></div><span class="axis-tag left">左转</span><span class="axis-tag right">右转</span><div id="knobR" class="knob"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card playlist-card">
+        <div class="card-title">放歌 · 歌单 <small>下滑操作 · 蓝牙 / TF 卡音乐</small></div>
+        <div class="player-grid">
+          <div class="player-side">
+            <div class="now-playing">
+              <div class="now-playing-text"><small>当前选中</small><b id="nowPlayingName">01 · 曲目 1</b><span id="nowPlayingSub">TF卡物理序号第 1 个文件</span></div>
+              <span id="playStateBadge" class="play-badge">待播放</span>
+            </div>
+            <div class="transport-row">
+              <button id="drvPrevBtn" class="btn small">⏮ 上一首</button>
+              <button id="drvPlayBtn" class="btn primary">▶ 播放选中</button>
+              <button id="drvPauseBtn" class="btn small">⏸ 暂停</button>
+              <button id="drvNextBtn" class="btn small">下一首 ⏭</button>
+              <button id="drvStopBtn" class="btn small danger">■ 停止</button>
+            </div>
+            <div class="player-row">
+              <div class="subcard"><h3>音量 <span id="drvVolumeVal" class="value-badge-inline">8 / 30</span></h3><div class="vol-stepper"><button id="drvVolDown" class="btn small">−</button><input id="drvVolume" type="range" min="0" max="30" step="1" value="8"><button id="drvVolUp" class="btn small">+</button></div></div>
+            </div>
+            <div class="mode-row player-modes">
+              <button class="btn small" data-playmode="AT+AC01">列表循环</button>
+              <button class="btn small" data-playmode="AT+AC02">单曲循环</button>
+              <button class="btn small" data-playmode="AT+AC03">随机播放</button>
+              <button id="drvTfModeBtn" class="btn small">切到 TF 模式</button>
+            </div>
+            <p class="hint">每行 <b>TF#</b> 是 TF 卡里的文件序号（1~9），<b>要以实测为准</b>：点某行 ▶ 如果播到的是提示音（例如“录音模式”）而不是歌，就把该行 TF# 依次改成 1、2、3…9，听到正确那首歌时停住即可，序号会自动保存。TF 卡可以一直插着不用拔。</p>
+          </div>
+          <div class="playlist-side">
+            <div class="playlist-head"><b>歌单 <span id="playlistCount" class="badge">3 首</span></b><small>点名字可直接改，点 ▶ 播放这一首</small></div>
+            <div id="playlist" class="playlist"></div>
+            <div class="playlist-tools">
+              <button id="addTrackBtn" class="btn small" data-pl-action="add">＋ 添加</button>
+              <button id="removeTrackBtn" class="btn small" data-pl-action="remove">－ 删除选中</button>
+              <button id="moveUpBtn" class="btn small" data-pl-action="up">上移</button>
+              <button id="moveDownBtn" class="btn small" data-pl-action="down">下移</button>
+              <button id="resetPlaylistBtn" class="btn small" data-pl-action="reset">恢复默认</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="page-pid" class="page">
+      <div class="pid-columns">
+        <div class="card">
+          <div class="card-title">角度环 <small>PD，KI通常为0</small></div>
+          <div class="pid-grid">
+            <div class="field"><label>角度 KP</label><input id="angKp" type="number" inputmode="decimal" step="0.001" value="0.121"></div>
+            <div class="field"><label>角度 KI</label><input id="angKi" type="number" inputmode="decimal" step="0.001" value="0"></div>
+            <div class="field"><label>角度 KD</label><input id="angKd" type="number" inputmode="decimal" step="0.001" value="0.008"></div>
+          </div>
+          <button id="applyAngleBtn" class="btn primary" style="width:100%;margin-top:9px">下发角度环 ANG</button>
+        </div>
+        <div class="card">
+          <div class="card-title">速度环 <small>输出为倾角目标</small></div>
+          <div class="pid-grid speed">
+            <div class="field"><label>速度 KP</label><input id="spdKp" type="number" inputmode="decimal" step="0.001" value="0.025"></div>
+            <div class="field"><label>速度 KI</label><input id="spdKi" type="number" inputmode="decimal" step="0.001" value="0"></div>
+            <div class="field"><label>速度 KD</label><input id="spdKd" type="number" inputmode="decimal" step="0.001" value="0.006"></div>
+            <div class="field"><label>倾角限幅°</label><input id="spdLimit" type="number" inputmode="decimal" step="0.1" value="3.5"></div>
+          </div>
+          <button id="applySpeedBtn" class="btn primary" style="width:100%;margin-top:9px">下发速度环 SPD</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <div class="card-title">平衡基准 <small>正负微调建议0.05°/步</small></div>
+        <div class="base-line"><div class="field"><label>当前下发基准 °</label><input id="zeroDeg" type="number" inputmode="decimal" step="0.01" value="-0.280"></div><button id="applyBaseBtn" class="btn primary">下发 BASE</button></div>
+        <div class="quick-bases">
+          <button class="btn small" data-base-step="-0.10">−0.10°</button><button class="btn small" data-base-step="-0.05">−0.05°</button><button class="btn small" data-base-step="0.05">+0.05°</button><button class="btn small" data-base-step="0.10">+0.10°</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <div class="pid-actions"><button id="sendAllPidBtn" class="btn good">一次下发全部 PID</button><button id="loadDefaultPidBtn" class="btn">恢复默认并下发</button></div>
+        <p class="hint">默认值：ANG 0.121 / 0 / 0.008 · SPD 0.025 / 0 / 0.006 / 3.5° · BASE −0.280°<br>PID 只在 F401 RAM 中立即生效，不写 Flash；状态页每 0.5 秒回读当前电量和 PID，正在编辑的输入框不会被覆盖。</p>
+      </div>
+    </section>
+
+    <section id="page-music" class="page">
+      <div class="music-grid">
+        <div class="card music-main">
+          <div class="card-title">音乐与播放 <small>TF 卡 / 蓝牙音频</small></div>
+          <div class="mode-row"><button class="btn small" data-at="AT+CM03">TF卡音乐</button><button class="btn small" data-at="AT+CM01">手机音乐模式</button><button class="btn small" data-at="AT+AA00">停止播放</button></div>
+          <div class="music-row"><button class="btn small" data-at="AT+CD">⏮ 上一首</button><button class="btn small music-play" data-at="AT+CB">▶ / Ⅱ</button><button class="btn small" data-at="AT+CC">下一首 ⏭</button></div>
+          <div class="volume-box"><input id="volumeSlider" type="range" min="0" max="30" value="8"><span id="volumeVal" class="value-badge">8</span></div>
+          <button id="setVolumeBtn" class="btn primary">设置音量</button>
+          <button id="musicHornBtn" class="btn warn horn-btn">🔊 按住车喇叭</button>
+        </div>
+        <div class="card">
+          <div class="card-title">作为音箱 <small>手机音频独立配对</small></div>
+          <div class="spk-guide"><b>手机音乐 / 音箱模式：</b><br>1. 手机系统蓝牙配对并连接 <b>BT201-Audio</b><br>2. 网页继续连接 <b>BT201-Car</b><br>3. 点“手机音乐模式”，在手机播放音乐<br>4. 车控和手机放歌可以同时使用<br><br><b>TF 卡模式：</b>TF 卡插在 BT201 上，点“TF卡音乐”或到“蓝牙遥控”页下滑点歌单 ▶；TF 卡播放时系统蓝牙只保留 BT201-Car，不要同时连 BT201-Audio。<br><br><b>注意：</b>电量/PID 可回读；歌曲名和播放进度不显示，播放中/暂停为页面标记。</div>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-title">对讲通话 <small>BT201-HFP / 咪头 / 喇叭</small></div>
+          <div class="notice warn" style="margin-bottom:8px">普通手机电话经 BT201 音频口收发，不是离线对讲机。需手机系统蓝牙已连接 <b>BT201-Audio</b>，并执行过“开启通话 AT+B201”。</div>
+          <div class="base-line">
+            <div class="field"><label>对方手机号</label><input id="talkNumber" type="tel" inputmode="tel" placeholder="例如 13800138000"></div>
+            <button id="talkCallBtn" class="btn primary">📞 拨打</button>
+          </div>
+          <div class="pid-actions">
+            <button id="talkAnswerBtn" class="btn good">接听</button>
+            <button id="talkHangupBtn" class="btn danger">挂断</button>
+          </div>
+          <p class="hint">页面通过 BLE 让 BT201 发起/接听/挂断 HFP 通话；声音走 BT201 喇叭和咪头，网页本身不采集麦克风。来电可点“接听”，通话中点“挂断”。</p>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-title">氛围灯 <small>F401 四颗灯珠</small></div>
+          <div class="mode-row" id="lightModeRow">
+            <button class="btn small active" data-light-mode="0">正常</button>
+            <button class="btn small" data-light-mode="1">关闭</button>
+            <button class="btn small" data-light-mode="2">呼吸</button>
+            <button class="btn small" data-light-mode="3">流水</button>
+            <button class="btn small" data-light-mode="4">彩虹</button>
+            <button class="btn small" data-light-mode="5">快闪</button>
+            <button class="btn small" data-light-mode="6">常亮</button>
+          </div>
+          <p class="hint">“正常”保留原来的状态提示：姿态正常时四颗绿色呼吸、待机提示、故障红灯闪。手动选其他效果才会覆盖氛围灯；故障红灯始终优先。直插行车灯由 PC2/PC3 独立自动控制，不受这里影响。</p>
+        </div>
+      </div>
+      <div class="card playlist-card">
+        <div class="card-title">歌单 <small>与“蓝牙遥控”页下滑歌单共用 · 点名字可改，点 ▶ 播放这一首</small></div>
+        <div class="playlist-side">
+          <div class="playlist-head"><b>歌单 <span id="musicPlaylistCount" class="badge">3 首</span></b><small>修改会自动保存，两页同步</small></div>
+          <div id="musicPlaylist" class="playlist music-playlist"></div>
+          <div class="playlist-tools">
+            <button class="btn small" data-pl-action="add">＋ 添加</button>
+            <button class="btn small" data-pl-action="remove">－ 删除选中</button>
+            <button class="btn small" data-pl-action="up">上移</button>
+            <button class="btn small" data-pl-action="down">下移</button>
+            <button class="btn small" data-pl-action="reset">恢复默认</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-status" class="page">
+      <div id="uplinkNotice" class="notice warn">正在等待 BT201 上行数据… 如果这里一直是“--”，请确认 BT201 已升级、手机页面保持连接，并查看下方接收日志。</div>
+      <div class="status-grid">
+        <div class="status-card"><small>车辆电量</small><b id="stBatteryPct">--%</b><span id="stBatteryV">-- V</span></div>
+        <div class="status-card"><small>平衡状态</small><b id="stBalance">--</b><span>F401控制状态</span></div>
+        <div class="status-card"><small>平均轮速</small><b id="stRpm">--</b><span>RPM</span></div>
+        <div class="status-card"><small>车身倾角</small><b id="stRoll">--</b><span>°</span></div>
+      </div>
+      <div class="battery-wrap"><span class="muted">电量条</span><div class="battery-bar"><div id="batteryFill" class="battery-fill"></div></div></div>
+      <div class="status-detail">
+        <div class="detail"><small>角速度</small><b id="stRate">-- °/s</b></div><div class="detail"><small>目标速度</small><b id="stTargetRpm">-- RPM</b></div><div class="detail"><small>转向目标</small><b id="stTurn">-- °/s</b></div>
+        <div class="detail"><small>角度 PID</small><b id="stAnglePid">--</b></div><div class="detail"><small>速度 PID</small><b id="stSpeedPid">--</b></div><div class="detail"><small>连接 / 上行</small><b id="stLink">--</b></div>
+      </div>
+      <div class="card" style="margin-top:10px"><div class="card-title">接收日志 <small>最近上行数据</small></div><pre id="rxLog" class="log">尚无上行数据</pre></div>
+    </section>
+
+    <section id="page-help" class="page">
+      <div class="pid-columns">
+        <div class="card"><div class="card-title">连接步骤</div><ol class="help-list"><li>F401和BT201测试板正常供电，BT201红灯快闪。</li><li>手机打开本页面，点“连接 BT201-Car”。</li><li>在系统弹窗中选 BT201-Car；若模块恢复过出厂设置，会显示 BT201-BLE，也直接选它。</li><li>连接后左侧状态变绿；进入“蓝牙遥控”测试微动。</li><li>不使用页面时点“断开连接”。</li></ol></div>
+        <div class="card"><div class="card-title">重要说明</div><ol class="help-list"><li>Web Bluetooth必须通过HTTPS或localhost打开；安卓Chrome/Edge支持，iPhone Safari不支持。</li><li>网页连接 BT201-Car（或出厂名 BT201-BLE）负责车控/PID；系统蓝牙连接 BT201-Audio 负责手机音乐/通话。</li><li>状态电量页可看电量和当前 PID；歌曲名/播放进度暂不显示。</li><li>页面离开、断连或300ms无指令时，F401自动把速度和转向归零，并关闭手机喇叭；不会主动关闭自平衡。</li><li>喇叭按钮为按住长响，松手立即停止。</li></ol></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:10px"><div class="card-title">发送日志 <small>最近命令</small></div><pre id="log" class="log">尚无命令</pre></section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+(() => {
+  'use strict';
+  const SERVICE_UUID = '0000fff0-0000-1000-8000-00805f9b34fb';
+  const CHAR_FFF1 = '0000fff1-0000-1000-8000-00805f9b34fb';
+  const CHAR_FFF2 = '0000fff2-0000-1000-8000-00805f9b34fb';
+  const CHAR_FFF3 = '0000fff3-0000-1000-8000-00805f9b34fb';
+  const GEARS = {1:{rpm:80,turn:80},2:{rpm:160,turn:100},3:{rpm:240,turn:120}};
+  const LIGHT_NAMES = {0:'正常',1:'关闭',2:'呼吸',3:'流水',4:'彩虹',5:'快闪',6:'常亮'};
+  const PAGE_META = {
+    drive:['蓝牙遥控','双摇杆、档位、微调、灵敏度、喇叭；下滑有歌单与放歌'],
+    pid:['PID 调试','角度环、速度环、限幅、平衡基准分开下发'],
+    music:['音乐与音箱','TF卡/手机音频/歌单/音量/车喇叭'],
+    status:['状态电量','车辆电量、姿态、速度、当前PID统一显示'],
+    help:['连接帮助','Web Bluetooth权限、页面操作和安全保护']
+  };
+  const $ = id => document.getElementById(id);
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const logs = [];
+  let page = 'drive', rxText = '';
+  let device=null, server=null, service=null, charDrive=null, charNotify=null, charAt=null;
+  let connected=false, gear=1, pointerL=null, pointerR=null;
+  let joyLY=0, joyRX=0, speedTrim=0, turnTrim=0, turnSensitivity=1.0;
+  let currentSpeed=0, currentTurn=0, pidUiHoldUntil=0;
+  const DEFAULT_PLAYLIST=['周杰伦 - 稻香','周杰伦 - 兰亭序','周杰伦 - 晴天'];
+  /* 当前 TF 卡实测物理顺序：1~6 是提示音，7=稻香 8=兰亭序 9=晴天 */
+  const DEFAULT_TRACK_MAP=[7,8,9];
+  let lightMode=loadStoredNumber('balancecar_ambient_mode_v3',0,0,6);
+  let playlist=loadPlaylist(), trackMap=loadTrackMap(playlist.length), selectedTrack=0, musicVolume=loadStoredNumber('balancecar_volume_v3',8,0,30), playState='idle', musicMode='unknown', playMode=loadPlayMode();
+  let tfSwitching=false, pendingTfTrack=null;
+  let ff1Busy=false, pendingDrive=null, atBusy=false, gattBusy=false;
+  const priorityFF1=[], pendingAT=[];
+  const connectBtn=$('connectBtn'), statusDot=$('statusDot'), statusText=$('statusText');
+  const lastTx=$('lastTx'), logEl=$('log'), rxLog=$('rxLog');
+  const joystickL=$('joystickL'), joystickR=$('joystickR'), knobL=$('knobL'), knobR=$('knobR'), speedVal=$('speedVal'), turnVal=$('turnVal');
+  const supportNotice=$('supportNotice');
+  const forceLandscapeMedia=window.matchMedia?window.matchMedia('(max-width:760px) and (orientation:portrait)'):{matches:false,addEventListener(){},addListener(){}};
+  function pointerDelta(rect,x,y){
+    let dx=x-(rect.left+rect.width/2),dy=y-(rect.top+rect.height/2);
+    // 竖握强制横版时 body 顺时针旋转 90°，把屏幕坐标反变换回页面内部坐标。
+    if(forceLandscapeMedia.matches){const sx=dx;dx=dy;dy=-sx;}
+    return {dx,dy};
+  }
+
+  function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+  function finite(v){return Number.isFinite(v);}
+  function fmtSigned(v,d,suffix=''){const n=Number(v);if(!finite(n))return '--'+suffix;return (n>0?'+':'')+n.toFixed(d)+suffix;}
+  function toast(text){const el=$('toast');el.textContent=text;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),1500);}
+  function addLog(text){const d=new Date();const stamp=[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');logs.unshift(`${stamp}  ${text.trim()}`);if(logs.length>40)logs.length=40;logEl.textContent=logs.join('\n');}
+  function setLastTx(text){lastTx.textContent=text?`发送：${text.replace(/\n/g,'')}`:'等待连接 BT201-Car';}
+  function showSupport(msg,kind='bad'){supportNotice.hidden=false;supportNotice.className=`notice ${kind}`;supportNotice.textContent=msg;}
+  if(!navigator.bluetooth){showSupport('当前浏览器不支持Web Bluetooth。安卓请用Chrome/Edge；iPhone Safari不支持，Bluefy可尝试。','bad');}
+  else if(!window.isSecureContext){showSupport('当前不是安全上下文。Web Bluetooth必须通过HTTPS或localhost打开页面。','bad');}
+
+  function setConnected(on){
+    musicMode='unknown';tfSwitching=false;pendingTfTrack=null;
+    connected=on;connectBtn.textContent=on?'断开连接':'连接 BT201-Car';connectBtn.classList.toggle('primary',!on);
+    statusDot.className='dot'+(on?' on':'');statusText.textContent=on?'已连接':'未连接';
+    if(!on){charDrive=charNotify=charAt=null;pendingDrive=null;priorityFF1.length=0;pendingAT.length=0;pointerL=null;pointerR=null;joyLY=joyRX=0;speedTrim=turnTrim=0;turnSensitivity=1.0;syncTrimUI();resetJoystickVisual();updateDriveTargets();}
+  }
+
+  async function connectBLE(){
+    if(!navigator.bluetooth)return;
+    try{
+      if(connected&&device&&device.gatt.connected){device.gatt.disconnect();return;}
+      statusText.textContent='正在选择设备…';
+      device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'BT201-Car'},{namePrefix:'BT201-BLE'}],optionalServices:[SERVICE_UUID]});
+      device.addEventListener('gattserverdisconnected',()=>{setConnected(false);addLog('BLE已断开');toast('BLE已断开');});
+      server=await device.gatt.connect();
+      service=await server.getPrimaryService(SERVICE_UUID);
+      charDrive=await service.getCharacteristic(CHAR_FFF1);
+      charAt=await service.getCharacteristic(CHAR_FFF3);
+      try{charNotify=await service.getCharacteristic(CHAR_FFF2);}catch{charNotify=null;}
+      for(const ch of [charDrive,charNotify]){
+        if(!ch)continue;
+        try{if(ch.properties.notify||ch.properties.indicate){ch.addEventListener('characteristicvaluechanged',onNotify);await ch.startNotifications();}}catch(err){addLog(`通知订阅失败：${err.message}`);}
+      }
+      setConnected(true);addLog('已连接BT201-Car');queueFF1(`LIGHT,${lightMode}\n`,true);addLog(`氛围灯同步：${LIGHT_NAMES[lightMode]||lightMode}`);addLog(`FFF3属性: write=${!!(charAt.properties&&charAt.properties.write)} noResp=${!!(charAt.properties&&charAt.properties.writeWithoutResponse)}`);toast('BT201-Car 已连接');$('stLink').textContent='BLE已连接 / 等待上行'
+    }catch(err){setConnected(false);statusDot.className='dot err';statusText.textContent='连接失败';addLog(`连接失败：${err.message}`);toast('连接失败：'+err.message);}
+  }
+
+  async function rawWrite(ch,text,preferResponse=false){
+    if(!connected||!ch)throw new Error('未连接');
+    const data=encoder.encode(text);let lastErr=null;
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        if(preferResponse&&ch.properties&&ch.properties.write&&ch.writeValue){await ch.writeValue(data);return;}
+        if(ch.properties&&ch.properties.writeWithoutResponse&&ch.writeValueWithoutResponse){await ch.writeValueWithoutResponse(data);return;}
+        if(ch.properties&&ch.properties.write&&ch.writeValue){await ch.writeValue(data);return;}
+        throw new Error('该特征不支持写入');
+      }catch(err){
+        lastErr=err;
+        if(!connected)break;
+        if(attempt===0)await new Promise(r=>setTimeout(r,160));
+      }
+    }
+    throw lastErr||new Error('蓝牙写入失败');
+  }
+  async function pumpFF1(){
+    if(ff1Busy||gattBusy||!connected||!charDrive)return;
+    let text;
+    if(priorityFF1.length)text=priorityFF1.shift();else if(pendingDrive!==null){text=pendingDrive;pendingDrive=null;}
+    if(text===undefined||text===null)return;
+    ff1Busy=true;gattBusy=true;
+    try{await rawWrite(charDrive,text);setLastTx(text);}catch(err){addLog(`FFF1发送失败：${err.message}`);}
+    finally{ff1Busy=false;gattBusy=false;if(pendingAT.length)pumpAT();if(priorityFF1.length||pendingDrive!==null)pumpFF1();}
+  }
+  function queueFF1(text,priority=false){if(priority)priorityFF1.push(text);else pendingDrive=text;pumpFF1();}
+  async function pumpAT(){
+    if(atBusy||gattBusy||!connected||!charAt)return;
+    const item=pendingAT.shift();if(item===undefined)return;
+    const text=typeof item==='string'?item:item.text;
+    const onSent=typeof item==='object'&&item?item.onSent:null;
+    const ownerDevice=device;
+    atBusy=true;let waitMs=100,sent=false;
+    try{
+      gattBusy=true;
+      try{await rawWrite(charAt,text,true);}finally{gattBusy=false;}
+      sent=true;
+      setLastTx(`[AT] ${text}`);addLog(`[AT] ${text}`);
+      if(/^AT\+CM(0[1-4]|08)/.test(text))waitMs=(text==='AT+CM03')?5500:2500;
+      if(onSent)onSent(text);
+    }catch(err){
+      addLog(`FFF3发送失败：${err.message}`);toast('蓝牙写入失败，请重试或重连');
+      if(text==='AT+CM03'){tfSwitching=false;pendingTfTrack=null;}
+      if(text.startsWith('AT+AB')){playState='idle';updatePlayBadge();}
+    }
+    if(!sent){atBusy=false;if(pendingAT.length)pumpAT();else pumpFF1();return;}
+    await new Promise(r=>setTimeout(r,waitMs));
+    if(!connected||device!==ownerDevice){atBusy=false;if(connected){if(pendingAT.length)pumpAT();else pumpFF1();}return;}
+    if(text==='AT+CM03'){
+      tfSwitching=false;musicMode='tf';addLog('TF卡模式就绪');
+      if(pendingTfTrack!==null){
+        const idx=pendingTfTrack;pendingTfTrack=null;selectedTrack=idx;updateNowPlayingUI();
+        const fileNo=clamp(Math.round(Number(trackMap[idx])||idx+1),1,99),name=playlist[idx]||`曲目 ${idx+1}`;
+        pendingAT.unshift({text:`AT+AB${fileNo}`,onSent:()=>{playState='playing';updatePlayBadge();addLog(`播放：第 ${idx+1} 首「${name}」→ TF #${fileNo}`);toast(`正在播放「${name}」`);}});
+      }else{
+        toast('TF 卡模式已就绪，可以点歌了');
+      }
+    }
+    atBusy=false;if(pendingAT.length)pumpAT();else pumpFF1();
+  }
+  function queueAT(text,onSent=null){if(!connected){toast('请先连接BT201-Car');return;}pendingAT.push(onSent?{text,onSent}:text);pumpAT();}
+  function applyDeadzone(v,dz=0.08){const av=Math.abs(v);if(av<=dz)return 0;return Math.sign(v)*Math.min(1,(av-dz)/(1-dz));}
+  function resetJoystickVisual(){knobL.style.transform='translate(-50%,-50%)';knobR.style.transform='translate(-50%,-50%)';speedVal.textContent='0';turnVal.textContent='0';}
+  function updateLeftStick(x,y){
+    const r=joystickL.getBoundingClientRect(),maxTravel=r.width*0.33,d=pointerDelta(r,x,y);
+    const dy=clamp(d.dy,-maxTravel,maxTravel);
+    joyLY=applyDeadzone(-dy/maxTravel);
+    knobL.style.transform=`translate(-50%, calc(-50% + ${dy}px))`;updateDriveTargets();
+  }
+  function updateRightStick(x,y){
+    const r=joystickR.getBoundingClientRect(),maxTravel=r.width*0.33,d=pointerDelta(r,x,y);
+    const dx=clamp(d.dx,-maxTravel,maxTravel);
+    joyRX=applyDeadzone(dx/maxTravel);
+    knobR.style.transform=`translate(calc(-50% + ${dx}px), -50%)`;updateDriveTargets();
+  }
+  function updateDriveTargets(){
+    const g=GEARS[gear];
+    currentSpeed=Math.round(clamp(joyLY*g.rpm+speedTrim,-300,300));
+    currentTurn=Math.round(clamp(-joyRX*g.turn*turnSensitivity+turnTrim,-180,180));
+    speedVal.textContent=String(currentSpeed);turnVal.textContent=String(currentTurn);
+  }
+  function resetJoystick(){pointerL=null;pointerR=null;joyLY=joyRX=0;resetJoystickVisual();updateDriveTargets();}
+  function safeStopForNavigation(){resetJoystick();speedTrim=turnTrim=0;turnSensitivity=1.0;syncTrimUI();updateDriveTargets();if(connected){queueFF1('STOP\n',true);queueFF1('HORN,0\n',true);}}
+  joystickL.addEventListener('pointerdown',ev=>{if(!connected){toast('请先连接BT201-Car');return;}if(pointerL!==null&&pointerL!==ev.pointerId)return;pointerL=ev.pointerId;try{joystickL.setPointerCapture(ev.pointerId);}catch{}updateLeftStick(ev.clientX,ev.clientY);ev.preventDefault();});
+  joystickL.addEventListener('pointermove',ev=>{if(ev.pointerId!==pointerL)return;updateLeftStick(ev.clientX,ev.clientY);ev.preventDefault();});
+  function endLeft(ev){if(pointerL===null||(ev&&ev.pointerId!==pointerL))return;pointerL=null;joyLY=0;knobL.style.transform='translate(-50%,-50%)';updateDriveTargets();}
+  joystickL.addEventListener('pointerup',endLeft);joystickL.addEventListener('pointercancel',endLeft);joystickL.addEventListener('lostpointercapture',endLeft);
+  joystickR.addEventListener('pointerdown',ev=>{if(!connected){toast('请先连接BT201-Car');return;}if(pointerR!==null&&pointerR!==ev.pointerId)return;pointerR=ev.pointerId;try{joystickR.setPointerCapture(ev.pointerId);}catch{}updateRightStick(ev.clientX,ev.clientY);ev.preventDefault();});
+  joystickR.addEventListener('pointermove',ev=>{if(ev.pointerId!==pointerR)return;updateRightStick(ev.clientX,ev.clientY);ev.preventDefault();});
+  function endRight(ev){if(pointerR===null||(ev&&ev.pointerId!==pointerR))return;pointerR=null;joyRX=0;knobR.style.transform='translate(-50%,-50%)';updateDriveTargets();}
+  joystickR.addEventListener('pointerup',endRight);joystickR.addEventListener('pointercancel',endRight);joystickR.addEventListener('lostpointercapture',endRight);
+  setInterval(()=>{if(connected)queueFF1(`DRIVE,${currentSpeed},${currentTurn}\n`,false);},50);
+
+  function showPage(name){
+    if(page==='drive'&&name!=='drive')safeStopForNavigation();
+    page=name;document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===`page-${name}`));
+    document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===name));
+    $('pageTitle').textContent=PAGE_META[name][0];$('pageSub').textContent=PAGE_META[name][1];
+  }
+  document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>showPage(btn.dataset.page)));
+  function selectGear(next,notify=false){const changed=gear!==next;gear=next;$('gearInfo').textContent=`${gear}档 · ${GEARS[gear].rpm} RPM / ${Math.round(GEARS[gear].turn*turnSensitivity)}°/s`;document.querySelectorAll('#gearRow button').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.gear)===gear));updateDriveTargets();if(notify&&changed&&connected)queueFF1('BEEP\n',true);}
+  document.querySelectorAll('#gearRow button').forEach(btn=>btn.addEventListener('click',()=>selectGear(Number(btn.dataset.gear),true)));
+
+  function syncTrimUI(){
+    $('speedTrimVal').textContent=fmtSigned(speedTrim,0,' RPM');$('turnTrimVal').textContent=fmtSigned(turnTrim,0,' °/s');
+    $('turnSensitivity').value=String(Math.round(turnSensitivity*100));$('turnSensitivityVal').textContent=`${Math.round(turnSensitivity*100)}%`;
+    $('gearInfo').textContent=`${gear}档 · ${GEARS[gear].rpm} RPM / ${Math.round(GEARS[gear].turn*turnSensitivity)}°/s`;
+  }
+  $('speedTrimMinus').addEventListener('click',()=>{speedTrim=clamp(speedTrim-5,-30,30);syncTrimUI();updateDriveTargets();});
+  $('speedTrimPlus').addEventListener('click',()=>{speedTrim=clamp(speedTrim+5,-30,30);syncTrimUI();updateDriveTargets();});
+  $('turnTrimMinus').addEventListener('click',()=>{turnTrim=clamp(turnTrim-5,-30,30);syncTrimUI();updateDriveTargets();});
+  $('turnTrimPlus').addEventListener('click',()=>{turnTrim=clamp(turnTrim+5,-30,30);syncTrimUI();updateDriveTargets();});
+  $('turnSensitivity').addEventListener('input',ev=>{turnSensitivity=Number(ev.target.value)/100;syncTrimUI();updateDriveTargets();});
+  $('resetTrimBtn').addEventListener('click',()=>{speedTrim=0;turnTrim=0;turnSensitivity=1.0;syncTrimUI();updateDriveTargets();});
+
+  $('stopBtn').addEventListener('click',()=>{speedTrim=turnTrim=0;syncTrimUI();resetJoystick();updateDriveTargets();queueFF1('STOP\n',true);addLog('STOP（保持平衡）');});
+  $('balanceOnBtn').addEventListener('click',()=>{queueFF1('BAL,1\n',true);addLog('BAL,1 启动/保持自平衡');});
+  $('balanceOffBtn').addEventListener('click',()=>{speedTrim=turnTrim=0;syncTrimUI();resetJoystick();updateDriveTargets();queueFF1('BAL,0\n',true);addLog('BAL,0 关闭自平衡');});
+  function bindHorn(btn){
+    const on=ev=>{if(!connected)return;queueFF1('HORN,1\n',true);btn.classList.add('active');ev.preventDefault();};
+    const off=()=>{btn.classList.remove('active');if(connected)queueFF1('HORN,0\n',true);};
+    btn.addEventListener('pointerdown',on);btn.addEventListener('pointerup',off);btn.addEventListener('pointercancel',off);btn.addEventListener('pointerleave',off);
+  }
+  bindHorn($('hornBtn'));bindHorn($('musicHornBtn'));
+
+  function readNum(id){const v=Number($(id).value);if(!finite(v))throw new Error(`${id} 数值无效`);return v;}
+  $('applyAngleBtn').addEventListener('click',()=>{try{const kp=readNum('angKp'),ki=readNum('angKi'),kd=readNum('angKd');queueFF1(`ANG,${kp},${ki},${kd}\n`,true);addLog(`ANG已下发：KP=${kp}, KI=${ki}, KD=${kd}`);}catch(e){toast(e.message);}});
+  $('applySpeedBtn').addEventListener('click',()=>{try{const kp=readNum('spdKp'),ki=readNum('spdKi'),kd=readNum('spdKd'),lim=readNum('spdLimit');queueFF1(`SPD,${kp},${ki},${kd},${lim}\n`,true);addLog(`SPD已下发：KP=${kp}, KI=${ki}, KD=${kd}, LIM=${lim}`);}catch(e){toast(e.message);}});
+  $('applyBaseBtn').addEventListener('click',()=>{try{const v=readNum('zeroDeg');queueFF1(`BASE,${v}\n`,true);addLog(`BASE已下发：${v}°`);}catch(e){toast(e.message);}});
+  document.querySelectorAll('[data-base-step]').forEach(btn=>btn.addEventListener('click',()=>{let v=Number($('zeroDeg').value);if(!finite(v))v=0;v=clamp(v+Number(btn.dataset.baseStep),-15,15);$('zeroDeg').value=v.toFixed(2);queueFF1(`BASE,${v.toFixed(3)}\n`,true);addLog(`基准微调：${v.toFixed(2)}°`);}));
+  function allPidValues(){return ['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(readNum);}
+  $('sendAllPidBtn').addEventListener('click',()=>{try{const v=allPidValues();queueFF1(`PID,${v.join(',')}\n`,true);addLog(`PID全部下发：${v.join(' / ')}`);}catch(e){toast(e.message);}});
+  $('loadDefaultPidBtn').addEventListener('click',()=>{const d={angKp:'0.121',angKi:'0',angKd:'0.008',spdKp:'0.025',spdKi:'0',spdKd:'0.006',spdLimit:'3.5',zeroDeg:'-0.280'};pidUiHoldUntil=Date.now()+3000;Object.entries(d).forEach(([id,v])=>$(id).value=v);if(!connected){toast('已填入默认值；连接后才能下发');return;}const v=['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(id=>Number(d[id]));queueFF1(`PID,${v.join(',')}\n`,true);addLog(`恢复默认并下发：${v.join(' / ')}`);toast('默认 PID 已下发');});
+  function syncLightModeUI(){document.querySelectorAll('[data-light-mode]').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.lightMode)===lightMode));}
+  function setLightMode(mode,notify=true){
+    lightMode=clamp(Math.round(Number(mode)||0),0,6);saveStoredValue('balancecar_ambient_mode_v3',lightMode);syncLightModeUI();
+    if(!connected){toast(`已选择${LIGHT_NAMES[lightMode]}，连接后自动生效`);return;}
+    if(notify){queueFF1(`LIGHT,${lightMode}\n`,true);addLog(`氛围灯：${LIGHT_NAMES[lightMode]}`);toast(`氛围灯：${LIGHT_NAMES[lightMode]}`);}
+  }
+  document.querySelectorAll('[data-light-mode]').forEach(btn=>btn.addEventListener('click',()=>setLightMode(Number(btn.dataset.lightMode),true)));
+
+  /* ---------- 歌单 / 放歌（对应旧自制手柄的歌单页 + 音量） ---------- */
+  function loadStoredNumber(key,def,lo,hi){try{const raw=localStorage.getItem(key);if(raw!==null&&raw!==''){const v=Number(raw);if(Number.isFinite(v))return clamp(Math.round(v),lo,hi);}}catch(e){}return def;}
+  function loadPlayMode(){try{const v=localStorage.getItem('balancecar_playmode_v1');if(['AT+AC01','AT+AC02','AT+AC03'].includes(v))return v;}catch(e){}return 'AT+AC01';}
+  function saveStoredValue(key,val){try{localStorage.setItem(key,String(val));}catch(e){}}
+  function loadPlaylist(){try{const parsed=JSON.parse(localStorage.getItem('balancecar_playlist_v2'));if(Array.isArray(parsed)&&parsed.length){return parsed.slice(0,99).map((name,i)=>String(name==null||name===''?`曲目 ${i+1}`:name).slice(0,40));}}catch(e){}return DEFAULT_PLAYLIST.slice();}
+  function savePlaylist(){try{localStorage.setItem('balancecar_playlist_v2',JSON.stringify(playlist));}catch(e){}}
+  function loadTrackMap(n){try{const arr=JSON.parse(localStorage.getItem('balancecar_trackmap_v2'));if(Array.isArray(arr)&&arr.length===n)return arr.map(v=>clamp(Math.round(Number(v)||1),1,99));}catch(e){}if(n===3)return DEFAULT_TRACK_MAP.slice();return Array.from({length:n},(_,i)=>i+1);}
+  function saveTrackMap(){try{localStorage.setItem('balancecar_trackmap_v2',JSON.stringify(trackMap));}catch(e){}}
+  function updatePlayBadge(){
+    const el=$('playStateBadge');if(!el)return;
+    el.className='play-badge'+(playState==='playing'?' playing':playState==='paused'?' paused':'');
+    el.textContent=playState==='playing'?'播放中*':playState==='preparing'?'准备中…':playState==='paused'?'已暂停*':'待播放';
+    const btn=$('drvPauseBtn');if(btn)btn.textContent=playState==='paused'?'▶ 继续':'⏸ 暂停';
+  }
+  function updateNowPlayingUI(){
+    selectedTrack=clamp(selectedTrack,0,Math.max(0,playlist.length-1));
+    document.querySelectorAll('.playlist .track-row').forEach(row=>row.classList.toggle('selected',Number(row.dataset.index)===selectedTrack));
+    const name=playlist[selectedTrack]||'未命名';
+    $('nowPlayingName').textContent=`${String(selectedTrack+1).padStart(2,'0')} · ${name}`;
+    const curFileNo=trackMap[selectedTrack]||selectedTrack+1;
+    $('nowPlayingSub').textContent=`TF卡物理序号第 ${curFileNo} 个文件`;
+    const countText=`${playlist.length} 首`;const c1=$('playlistCount'),c2=$('musicPlaylistCount');
+    if(c1)c1.textContent=countText;if(c2)c2.textContent=countText;
+    updatePlayBadge();
+  }
+  function renderPlaylist(){
+    ['playlist','musicPlaylist'].forEach(boxId=>{
+      const box=$(boxId);if(!box)return;box.textContent='';
+      playlist.forEach((name,idx)=>{
+        const row=document.createElement('div');row.className='track-row'+(idx===selectedTrack?' selected':'');row.dataset.index=String(idx);
+        const num=document.createElement('button');num.type='button';num.className='track-select';num.textContent=String(idx+1).padStart(2,'0');num.setAttribute('aria-label',`选中第${idx+1}首`);
+        const inp=document.createElement('input');inp.type='text';inp.className='track-name';inp.maxLength=40;inp.value=name;inp.dataset.index=String(idx);inp.setAttribute('aria-label',`第${idx+1}首名称`);
+        const idxInp=document.createElement('input');idxInp.type='number';idxInp.min='1';idxInp.max='99';idxInp.className='track-idx';idxInp.value=String(trackMap[idx]||idx+1);idxInp.dataset.index=String(idx);idxInp.title='TF卡物理序号：第几个拷贝进卡的MP3（1~99）';idxInp.setAttribute('aria-label',`第${idx+1}首TF物理序号`);
+        const go=document.createElement('button');go.type='button';go.className='track-play btn small primary';go.textContent='▶';go.setAttribute('aria-label',`播放第${idx+1}首`);
+        num.addEventListener('click',()=>{selectedTrack=idx;updateNowPlayingUI();});
+        inp.addEventListener('focus',()=>{selectedTrack=idx;updateNowPlayingUI();});
+        idxInp.addEventListener('focus',()=>{selectedTrack=idx;updateNowPlayingUI();});
+        inp.addEventListener('input',()=>{playlist[idx]=inp.value.slice(0,40);savePlaylist();document.querySelectorAll(`.track-name[data-index="${idx}"]`).forEach(el=>{if(el!==inp)el.value=playlist[idx];});if(idx===selectedTrack)updateNowPlayingUI();});
+        idxInp.addEventListener('input',()=>{let v=Math.round(Number(idxInp.value));if(!finite(v)||v<1)v=1;if(v>99)v=99;trackMap[idx]=v;saveTrackMap();document.querySelectorAll(`.track-idx[data-index="${idx}"]`).forEach(el=>{if(el!==idxInp)el.value=String(v);});if(idx===selectedTrack)updateNowPlayingUI();});
+        go.addEventListener('click',()=>playTrack(idx));
+        row.addEventListener('click',ev=>{if(ev.target===row){selectedTrack=idx;updateNowPlayingUI();}});
+        row.append(num,inp,idxInp,go);box.appendChild(row);
+      });
+    });
+    updateNowPlayingUI();
+  }
+  function queueTfSetup(){
+    /* 只负责切到 TF 卡模式；等 CM03 完成并让模块稳定后，才允许发 AT+AB 点歌。 */
+    tfSwitching=true;
+    queueAT(`AT+CA${String(musicVolume).padStart(2,'0')}`);
+    queueAT('AT+CM03');   /* 指定工作模式为 TF 卡播放 */
+  }
+  function ensureTfMode(){if(!connected){toast('请先连接BT201-Car');return false;}if(musicMode!=='tf')queueTfSetup();return true;}
+  function playTrack(idx){
+    if(!connected){toast('请先连接BT201-Car');return;}
+    if(!(idx>=0&&idx<playlist.length))return;
+    selectedTrack=idx;updateNowPlayingUI();
+    const fileNo=clamp(Math.round(Number(trackMap[idx])||idx+1),1,99),name=playlist[idx]||`曲目 ${idx+1}`;
+    if(tfSwitching){
+      pendingTfTrack=idx;playState='preparing';updatePlayBadge();
+      toast('正在切换 TF 卡模式，完成后自动播放这首歌');
+      addLog(`已选：第 ${idx+1} 首「${name}」→ TF #${fileNo}，等待模式就绪后自动播放`);
+      return;
+    }
+    if(musicMode==='tf'){
+      playState='preparing';updatePlayBadge();
+      queueAT(`AT+AB${fileNo}`,()=>{playState='playing';updatePlayBadge();addLog(`点歌：第 ${idx+1} 首「${name}」→ TF物理序号 #${fileNo}`);toast(`正在播放「${name}」`);});
+      return;
+    }
+    pendingTfTrack=idx;playState='preparing';updatePlayBadge();
+    queueTfSetup();
+    toast('正在切到 TF 卡模式，完成后自动播放所选歌曲');
+    addLog(`准备播放：第 ${idx+1} 首「${name}」→ TF #${fileNo}`);
+  }
+  function stepTrack(delta){
+    if(!connected){toast('请先连接BT201-Car');return;}
+    const n=playlist.length;if(!n)return;
+    playTrack((selectedTrack+delta+n)%n);
+  }
+  function syncVolumeUI(){
+    const a=$('drvVolume'),b=$('volumeSlider');
+    if(a)a.value=String(musicVolume);if(b)b.value=String(musicVolume);
+    if($('drvVolumeVal'))$('drvVolumeVal').textContent=`${musicVolume} / 30`;
+    if($('volumeVal'))$('volumeVal').textContent=String(musicVolume);
+  }
+  function setMusicVolume(v,send){
+    musicVolume=clamp(Math.round(Number(v)||0),0,30);syncVolumeUI();saveStoredValue('balancecar_volume_v3',musicVolume);
+    if(send){queueAT(`AT+CA${String(musicVolume).padStart(2,'0')}`);addLog(`音量：${musicVolume}/30`);}
+  }
+  function updatePlayModeUI(){document.querySelectorAll('[data-playmode]').forEach(btn=>btn.classList.toggle('active',btn.dataset.playmode===playMode));}
+  $('drvPlayBtn').addEventListener('click',()=>playTrack(selectedTrack));
+  $('drvPrevBtn').addEventListener('click',()=>stepTrack(-1));
+  $('drvNextBtn').addEventListener('click',()=>stepTrack(1));
+  $('drvPauseBtn').addEventListener('click',()=>{
+    if(!connected){toast('请先连接BT201-Car');return;}
+    if(playState==='idle'){playTrack(selectedTrack);return;}
+    queueAT('AT+CB');playState=playState==='playing'?'paused':'playing';updatePlayBadge();
+    addLog(playState==='paused'?'暂停播放':'继续播放');
+  });
+  $('drvStopBtn').addEventListener('click',()=>{if(!connected){toast('请先连接BT201-Car');return;}pendingTfTrack=null;queueAT('AT+AA00');playState='idle';updatePlayBadge();addLog('停止播放');});
+  $('drvTfModeBtn').addEventListener('click',()=>{if(!connected){toast('请先连接BT201-Car');return;}if(tfSwitching){toast('正在切换 TF 卡模式，请稍等');return;}if(musicMode==='tf'){toast('已在 TF 模式；请点歌单里的 ▶ 切歌');return;}queueTfSetup();toast('正在切到 TF 卡模式，等提示音结束后再点歌');});
+  $('drvVolDown').addEventListener('click',()=>setMusicVolume(musicVolume-1,true));
+  $('drvVolUp').addEventListener('click',()=>setMusicVolume(musicVolume+1,true));
+  $('drvVolume').addEventListener('input',ev=>setMusicVolume(ev.target.value,false));
+  $('drvVolume').addEventListener('change',()=>setMusicVolume($('drvVolume').value,true));
+  document.querySelectorAll('[data-pl-action]').forEach(btn=>btn.addEventListener('click',()=>{
+    const act=btn.dataset.plAction;
+    if(act==='add'){playlist.push(`曲目 ${playlist.length+1}`);trackMap.push(Math.min(99,(trackMap.length?Math.max(...trackMap):0)+1));selectedTrack=playlist.length-1;}
+    else if(act==='remove'){if(playlist.length<=1){toast('歌单至少保留 1 首');return;}playlist.splice(selectedTrack,1);trackMap.splice(selectedTrack,1);selectedTrack=clamp(selectedTrack,0,playlist.length-1);}
+    else if(act==='up'){if(selectedTrack<=0)return;const t=playlist[selectedTrack];playlist[selectedTrack]=playlist[selectedTrack-1];playlist[selectedTrack-1]=t;const ti=trackMap[selectedTrack];trackMap[selectedTrack]=trackMap[selectedTrack-1];trackMap[selectedTrack-1]=ti;selectedTrack--;}
+    else if(act==='down'){if(selectedTrack>=playlist.length-1)return;const t=playlist[selectedTrack];playlist[selectedTrack]=playlist[selectedTrack+1];playlist[selectedTrack+1]=t;const ti=trackMap[selectedTrack];trackMap[selectedTrack]=trackMap[selectedTrack+1];trackMap[selectedTrack+1]=ti;selectedTrack++;}
+    else if(act==='reset'){playlist=DEFAULT_PLAYLIST.slice();trackMap=DEFAULT_TRACK_MAP.slice();selectedTrack=0;savePlaylist();saveTrackMap();renderPlaylist();toast('歌单与TF序号已恢复默认');return;}
+    savePlaylist();saveTrackMap();renderPlaylist();
+  }));
+  document.querySelectorAll('[data-playmode]').forEach(btn=>btn.addEventListener('click',()=>{playMode=btn.dataset.playmode;saveStoredValue('balancecar_playmode_v1',playMode);updatePlayModeUI();if(!connected){toast('请先连接BT201-Car');return;}queueAT(playMode);addLog(`播放模式：${btn.textContent.trim()}`);}));
+  document.querySelectorAll('[data-at]').forEach(btn=>btn.addEventListener('click',()=>{
+    const cmd=btn.dataset.at;
+    if(cmd==='AT+CM03'){
+      if(tfSwitching){toast('正在切换 TF 卡模式，请稍等');return;}
+      if(musicMode==='tf'){queueAT(`AT+CA${String(musicVolume).padStart(2,'0')}`);toast('已在 TF 模式；点歌单里的 ▶ 切歌');}
+      else{queueTfSetup();toast('正在切到 TF 卡模式，等提示音结束后再点歌');}
+      return;
+    }
+    if(cmd==='AT+CM01'){
+      pendingTfTrack=null;playState='idle';updatePlayBadge();musicMode='bt';queueAT(cmd);queueAT(`AT+CA${String(musicVolume).padStart(2,'0')}`);return;
+    }
+    if(cmd==='AT+AA00'){pendingTfTrack=null;playState='idle';updatePlayBadge();}
+    else if(cmd==='AT+CC'&&musicMode==='tf'&&playlist.length){stepTrack(1);return;}
+    else if(cmd==='AT+CD'&&musicMode==='tf'&&playlist.length){stepTrack(-1);return;}
+    queueAT(cmd);
+  }));
+  $('volumeSlider').addEventListener('input',ev=>setMusicVolume(ev.target.value,false));
+  $('setVolumeBtn').addEventListener('click',()=>setMusicVolume($('volumeSlider').value,true));
+  renderPlaylist();syncVolumeUI();updatePlayModeUI();
+
+  function parseStatusLine(line){
+    if(line.startsWith('STAT,')){
+      const p=line.split(',');if(p.length>=9){
+        const mv=Number(p[1]),pct=Number(p[2]),state=Number(p[3]),roll=Number(p[4]),rate=Number(p[5]),target=Number(p[6]),rpm=Number(p[7]),turn=Number(p[8]);
+        if(finite(pct)){$('stBatteryPct').textContent=`${Math.round(clamp(pct,0,100))}%`;$('batteryFill').style.width=`${clamp(pct,0,100)}%`;}
+        if(finite(mv))$('stBatteryV').textContent=`${(mv/1000).toFixed(2)} V`;
+        const stateMap=['停止','自平衡','故障','测试'];if(finite(state))$('stBalance').textContent=stateMap[clamp(Math.round(state),0,3)];
+        if(finite(rpm))$('stRpm').textContent=rpm.toFixed(1);if(finite(roll))$('stRoll').textContent=fmtSigned(roll,2);
+        if(finite(rate))$('stRate').textContent=fmtSigned(rate,1,' °/s');if(finite(target))$('stTargetRpm').textContent=`${target.toFixed(1)} RPM`;if(finite(turn))$('stTurn').textContent=fmtSigned(turn,1,' °/s');
+        $('stLink').textContent='BLE在线 / 上行正常';
+        const upNote=$('uplinkNotice');if(upNote){upNote.hidden=true;upNote.style.display='none';}
+      }
+    }else if(line.startsWith('PIDSTAT,')){
+      const p=line.split(',').map(Number);if(p.length>=9){
+        if(finite(p[1]))$('stAnglePid').textContent=`KP ${p[1].toFixed(3)} / KI ${p[2].toFixed(3)} / KD ${p[3].toFixed(3)}`;
+        if(finite(p[4]))$('stSpeedPid').textContent=`KP ${p[4].toFixed(3)} / KI ${p[5].toFixed(3)} / KD ${p[6].toFixed(3)} / ${p[7].toFixed(1)}°`;
+        if(Date.now()<pidUiHoldUntil||['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].includes(document.activeElement&&document.activeElement.id))return;
+        $('angKp').value=p[1].toFixed(3);$('angKi').value=p[2].toFixed(3);$('angKd').value=p[3].toFixed(3);$('spdKp').value=p[4].toFixed(3);$('spdKi').value=p[5].toFixed(3);$('spdKd').value=p[6].toFixed(3);$('spdLimit').value=p[7].toFixed(2);$('zeroDeg').value=p[8].toFixed(3);
+      }
+    }else if(line.startsWith('ACK,')){addLog(`ACK ${line.slice(4)}`);}
+  }
+  function onNotify(ev){
+    const val=ev.target.value;if(!val||val.byteLength===0)return;
+    const bytes=new Uint8Array(val.buffer,val.byteOffset,val.byteLength);rxText+=decoder.decode(bytes,{stream:true});
+    let idx;while((idx=rxText.indexOf('\n'))>=0){const line=rxText.slice(0,idx).replace(/\r$/,'').trim();rxText=rxText.slice(idx+1);if(!line)continue;rxLog.textContent=(line+'\n'+rxLog.textContent).split('\n').slice(0,12).join('\n');parseStatusLine(line);}
+    if(rxText.length>1024)rxText=rxText.slice(-512);
+  }
+
+  connectBtn.addEventListener('click',connectBLE);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){resetJoystick();speedTrim=turnTrim=0;turnSensitivity=1.0;syncTrimUI();updateDriveTargets();if(connected){queueFF1('STOP\n',true);queueFF1('HORN,0\n',true);}}});
+  window.addEventListener('pagehide',()=>{if(connected){queueFF1('STOP\n',true);queueFF1('HORN,0\n',true);}});
+  const talkNumber=$('talkNumber');
+  try{talkNumber.value=localStorage.getItem('balancecar_talk_number')||'';}catch(e){}
+  talkNumber.addEventListener('input',()=>{try{localStorage.setItem('balancecar_talk_number',talkNumber.value);}catch(e){}});
+  $('talkCallBtn').addEventListener('click',()=>{
+    if(!connected){toast('请先连接BT201-Car');return;}
+    const number=talkNumber.value.replace(/[^0-9+]/g,'');
+    if(number.replace(/\D/g,'').length<3){toast('请输入对方手机号');return;}
+    queueAT(`AT+BT${number}`);
+    addLog(`BT201 拨打：${number}`);
+    toast(`BT201 正在拨打 ${number}`);
+  });
+  $('talkAnswerBtn').addEventListener('click',()=>{if(!connected){toast('请先连接BT201-Car');return;}queueAT('AT+BA04');addLog('BT201 接听通话');toast('已发送接听');});
+  $('talkHangupBtn').addEventListener('click',()=>{if(!connected){toast('请先连接BT201-Car');return;}queueAT('AT+BA03');addLog('BT201 挂断通话');toast('已发送挂断');});
+
+  function onOrientationModeChange(){resetJoystick();}
+  if(forceLandscapeMedia.addEventListener)forceLandscapeMedia.addEventListener('change',onOrientationModeChange);
+  else if(forceLandscapeMedia.addListener)forceLandscapeMedia.addListener(onOrientationModeChange);
+  window.addEventListener('orientationchange',()=>setTimeout(onOrientationModeChange,80));
+  syncLightModeUI();selectGear(1);syncTrimUI();updateDriveTargets();showPage('drive');
+})();
+</script>
+</body>
+</html>
