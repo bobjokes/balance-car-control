@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#081421">
-<title>BT201 平衡车控制台</title>
+<title>BT201 平衡车控制台 · 横版V2</title>
 <style>
 :root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
@@ -33,7 +33,7 @@
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand"><small>F401 BALANCE CAR</small><b>BT201 控制台</b></div>
+    <div class="brand"><small>F401 · 横版 V2</small><b>BT201 控制台</b></div>
     <div class="conn-box">
       <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
       <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
@@ -45,7 +45,7 @@
       <button class="nav-item" data-page="status"><span class="ico">🔋</span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico">🔗</span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+    <div class="side-foot">横版 V2 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -264,7 +264,7 @@
   /* 当前 TF 卡实测物理顺序：1~6 是提示音，7=稻香 8=兰亭序 9=晴天 */
   const DEFAULT_TRACK_MAP=[7,8,9];
   let playlist=loadPlaylist(), trackMap=loadTrackMap(playlist.length), selectedTrack=0, musicVolume=loadStoredNumber('balancecar_volume_v3',8,0,30), playState='idle', musicMode='unknown', playMode=loadPlayMode();
-  let tfSwitching=false;
+  let tfSwitching=false, pendingTfTrack=null;
   let ff1Busy=false, pendingDrive=null, atBusy=false;
   const priorityFF1=[], pendingAT=[];
   const connectBtn=$('connectBtn'), statusDot=$('statusDot'), statusText=$('statusText');
@@ -290,7 +290,7 @@
   else if(!window.isSecureContext){showSupport('当前不是安全上下文。Web Bluetooth必须通过HTTPS或localhost打开页面。','bad');}
 
   function setConnected(on){
-    musicMode='unknown';tfSwitching=false;
+    musicMode='unknown';tfSwitching=false;pendingTfTrack=null;
     connected=on;connectBtn.textContent=on?'断开连接':'连接 BT201-Car';connectBtn.classList.toggle('primary',!on);
     statusDot.className='dot'+(on?' on':'');statusText.textContent=on?'已连接':'未连接';
     if(!on){charDrive=charNotify=charAt=null;pendingDrive=null;priorityFF1.length=0;pendingAT.length=0;pointerL=null;pointerR=null;joyLY=joyRX=0;speedTrim=turnTrim=0;turnSensitivity=1.0;syncTrimUI();resetJoystickVisual();updateDriveTargets();}
@@ -334,14 +334,38 @@
   function queueFF1(text,priority=false){if(priority)priorityFF1.push(text);else pendingDrive=text;pumpFF1();}
   async function pumpAT(){
     if(atBusy||!connected||!charAt)return;
-    const text=pendingAT.shift();if(text===undefined)return;
-    atBusy=true;let waitMs=100;
-    try{await rawWrite(charAt,text,true);setLastTx(`[AT] ${text}`);addLog(`[AT] ${text}`);if(/^AT\+CM(0[1-4]|08)/.test(text))waitMs=(text==='AT+CM03')?5000:2500;}catch(err){addLog(`FFF3发送失败：${err.message}`);}
+    const item=pendingAT.shift();if(item===undefined)return;
+    const text=typeof item==='string'?item:item.text;
+    const onSent=typeof item==='object'&&item?item.onSent:null;
+    const ownerDevice=device;
+    atBusy=true;let waitMs=100,sent=false;
+    try{
+      await rawWrite(charAt,text,true);
+      sent=true;
+      setLastTx(`[AT] ${text}`);addLog(`[AT] ${text}`);
+      if(/^AT\+CM(0[1-4]|08)/.test(text))waitMs=(text==='AT+CM03')?5500:2500;
+      if(onSent)onSent(text);
+    }catch(err){
+      addLog(`FFF3发送失败：${err.message}`);toast(`蓝牙指令发送失败：${err.message}`);
+      if(text==='AT+CM03'){tfSwitching=false;pendingTfTrack=null;}
+      if(text.startsWith('AT+AB')){playState='idle';updatePlayBadge();}
+    }
+    if(!sent){atBusy=false;if(pendingAT.length)pumpAT();return;}
     await new Promise(r=>setTimeout(r,waitMs));
-    if(text==='AT+CM03'){tfSwitching=false;musicMode='tf';toast('TF 卡模式已就绪，可以点歌了');addLog('TF卡模式就绪');}
+    if(!connected||device!==ownerDevice){atBusy=false;return;}
+    if(text==='AT+CM03'){
+      tfSwitching=false;musicMode='tf';addLog('TF卡模式就绪');
+      if(pendingTfTrack!==null){
+        const idx=pendingTfTrack;pendingTfTrack=null;selectedTrack=idx;updateNowPlayingUI();
+        const fileNo=clamp(Math.round(Number(trackMap[idx])||idx+1),1,99),name=playlist[idx]||`曲目 ${idx+1}`;
+        pendingAT.unshift({text:`AT+AB${fileNo}`,onSent:()=>{playState='playing';updatePlayBadge();addLog(`播放：第 ${idx+1} 首「${name}」→ TF #${fileNo}`);toast(`正在播放「${name}」`);}});
+      }else{
+        toast('TF 卡模式已就绪，可以点歌了');
+      }
+    }
     atBusy=false;if(pendingAT.length)pumpAT();
   }
-  function queueAT(text){if(!connected){toast('请先连接BT201-Car');return;}pendingAT.push(text);pumpAT();}
+  function queueAT(text,onSent=null){if(!connected){toast('请先连接BT201-Car');return;}pendingAT.push(onSent?{text,onSent}:text);pumpAT();}
   function applyDeadzone(v,dz=0.08){const av=Math.abs(v);if(av<=dz)return 0;return Math.sign(v)*Math.min(1,(av-dz)/(1-dz));}
   function resetJoystickVisual(){knobL.style.transform='translate(-50%,-50%)';knobR.style.transform='translate(-50%,-50%)';speedVal.textContent='0';turnVal.textContent='0';}
   function updateLeftStick(x,y){
@@ -425,7 +449,7 @@
   function updatePlayBadge(){
     const el=$('playStateBadge');if(!el)return;
     el.className='play-badge'+(playState==='playing'?' playing':playState==='paused'?' paused':'');
-    el.textContent=playState==='playing'?'播放中*':playState==='paused'?'已暂停*':'待播放';
+    el.textContent=playState==='playing'?'播放中*':playState==='preparing'?'准备中…':playState==='paused'?'已暂停*':'待播放';
     const btn=$('drvPauseBtn');if(btn)btn.textContent=playState==='paused'?'▶ 继续':'⏸ 暂停';
   }
   function updateNowPlayingUI(){
@@ -470,20 +494,23 @@
   function playTrack(idx){
     if(!connected){toast('请先连接BT201-Car');return;}
     if(!(idx>=0&&idx<playlist.length))return;
-    if(tfSwitching){toast('正在切换 TF 卡模式，请等提示音结束、页面提示“已就绪”后再点歌');return;}
     selectedTrack=idx;updateNowPlayingUI();
-    const fileNo=clamp(Math.round(Number(trackMap[idx])||idx+1),1,99);
-    if(musicMode==='tf'){
-      /* 已在 TF 模式并已就绪：只发 AT+AB序号，直接切歌 */
-      queueAT(`AT+AB${fileNo}`);
-      playState='playing';updatePlayBadge();
-      addLog(`点歌：第 ${idx+1} 首「${playlist[idx]||''}」→ TF物理序号 #${fileNo}`);
-    }else{
-      /* 第一次只切到 TF 模式，不急着发点歌；等模式就绪后再点一次 ▶ */
-      queueTfSetup();
-      toast('正在切到 TF 卡模式；听到提示音结束后，再点一次 ▶ 播放所选歌曲');
-      addLog(`切到 TF 卡模式（等待就绪后再点歌）`);
+    const fileNo=clamp(Math.round(Number(trackMap[idx])||idx+1),1,99),name=playlist[idx]||`曲目 ${idx+1}`;
+    if(tfSwitching){
+      pendingTfTrack=idx;playState='preparing';updatePlayBadge();
+      toast('正在切换 TF 卡模式，完成后自动播放这首歌');
+      addLog(`已选：第 ${idx+1} 首「${name}」→ TF #${fileNo}，等待模式就绪后自动播放`);
+      return;
     }
+    if(musicMode==='tf'){
+      playState='preparing';updatePlayBadge();
+      queueAT(`AT+AB${fileNo}`,()=>{playState='playing';updatePlayBadge();addLog(`点歌：第 ${idx+1} 首「${name}」→ TF物理序号 #${fileNo}`);toast(`正在播放「${name}」`);});
+      return;
+    }
+    pendingTfTrack=idx;playState='preparing';updatePlayBadge();
+    queueTfSetup();
+    toast('正在切到 TF 卡模式，完成后自动播放所选歌曲');
+    addLog(`准备播放：第 ${idx+1} 首「${name}」→ TF #${fileNo}`);
   }
   function stepTrack(delta){
     if(!connected){toast('请先连接BT201-Car');return;}
@@ -510,7 +537,7 @@
     queueAT('AT+CB');playState=playState==='playing'?'paused':'playing';updatePlayBadge();
     addLog(playState==='paused'?'暂停播放':'继续播放');
   });
-  $('drvStopBtn').addEventListener('click',()=>{if(!connected){toast('请先连接BT201-Car');return;}queueAT('AT+AA00');playState='idle';updatePlayBadge();addLog('停止播放');});
+  $('drvStopBtn').addEventListener('click',()=>{if(!connected){toast('请先连接BT201-Car');return;}pendingTfTrack=null;queueAT('AT+AA00');playState='idle';updatePlayBadge();addLog('停止播放');});
   $('drvTfModeBtn').addEventListener('click',()=>{if(!connected){toast('请先连接BT201-Car');return;}if(tfSwitching){toast('正在切换 TF 卡模式，请稍等');return;}if(musicMode==='tf'){toast('已在 TF 模式；请点歌单里的 ▶ 切歌');return;}queueTfSetup();toast('正在切到 TF 卡模式，等提示音结束后再点歌');});
   $('drvVolDown').addEventListener('click',()=>setMusicVolume(musicVolume-1,true));
   $('drvVolUp').addEventListener('click',()=>setMusicVolume(musicVolume+1,true));
@@ -535,9 +562,9 @@
       return;
     }
     if(cmd==='AT+CM01'){
-      musicMode='bt';queueAT(cmd);queueAT(`AT+CA${String(musicVolume).padStart(2,'0')}`);return;
+      pendingTfTrack=null;playState='idle';updatePlayBadge();musicMode='bt';queueAT(cmd);queueAT(`AT+CA${String(musicVolume).padStart(2,'0')}`);return;
     }
-    if(cmd==='AT+AA00'){playState='idle';updatePlayBadge();}
+    if(cmd==='AT+AA00'){pendingTfTrack=null;playState='idle';updatePlayBadge();}
     else if(cmd==='AT+CC'&&musicMode==='tf'&&playlist.length){stepTrack(1);return;}
     else if(cmd==='AT+CD'&&musicMode==='tf'&&playlist.length){stepTrack(-1);return;}
     queueAT(cmd);
