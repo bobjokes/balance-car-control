@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#081421">
-<title>BT201 平衡车控制台 · 横版V22</title>
+<title>BT201 平衡车控制台 · 横版V23</title>
 <style>
 :root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
@@ -260,7 +260,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
 <div class="layout">
   <aside class="sidebar">
     <button class="side-toggle" id="sideToggle" type="button" aria-label="收起或展开侧边栏" title="收起 / 展开侧边栏">‹</button>
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17 10 9h12l4 8-4 5H10l-4-5Z"/><path d="M11 22v3M21 22v3M9 14h14M16 9V5M13 5h6"/></svg></span><span class="brand-copy"><small>F401 · 横版 V22</small><b>BT201 控制台</b></span></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17 10 9h12l4 8-4 5H10l-4-5Z"/><path d="M11 22v3M21 22v3M9 14h14M16 9V5M13 5h6"/></svg></span><span class="brand-copy"><small>F401 · 横版 V23</small><b>BT201 控制台</b></span></div>
     <div class="conn-box">
       <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
       <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
@@ -272,7 +272,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
       <button class="nav-item" data-page="status"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="3"/><path d="M21 10v4M7 10v4M10 10v4M13 10v4"/></svg></span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></svg></span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">横版 V22 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+    <div class="side-foot">横版 V23 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -286,13 +286,13 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
       <div class="gamepad">
         <div class="pad-top">
           <div class="card">
-            <div class="card-title">速度档位 <small id="gearInfo">1档 · 80 RPM / 80°/s</small></div>
+            <div class="card-title">速度档位 <small id="gearInfo">1档 · 120 RPM / 80°/s</small></div>
             <div class="gear-row" id="gearRow">
               <button class="btn small active" data-gear="1">1档 慢</button>
               <button class="btn small" data-gear="2">2档 中</button>
               <button class="btn small" data-gear="3">3档 快</button>
             </div>
-            <p class="hint">档位与手柄一致（RPM / °/s）：1档 80/80，2档 160/100，3档 240/120。</p>
+            <p class="hint">档位与手柄一致（RPM / °/s）：1档 120/80，2档 170/100，3档 220/110。</p>
           </div>
           <div class="card">
             <div class="card-title">功能键 <small>喇叭按住长响 · 自平衡可开关</small></div>
@@ -485,7 +485,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
   const CHAR_FFF1 = '0000fff1-0000-1000-8000-00805f9b34fb';
   const CHAR_FFF2 = '0000fff2-0000-1000-8000-00805f9b34fb';
   const CHAR_FFF3 = '0000fff3-0000-1000-8000-00805f9b34fb';
-  const GEARS = {1:{rpm:80,turn:80},2:{rpm:160,turn:100},3:{rpm:240,turn:120}};
+  const GEARS = {1:{rpm:120,turn:80},2:{rpm:170,turn:100},3:{rpm:220,turn:110}};
   const LIGHT_NAMES = {0:'正常',1:'关闭',2:'呼吸',3:'冰蓝流水',4:'霓虹流水',5:'彩虹',6:'快闪',7:'常亮'};
   const PAGE_META = {
     drive:['蓝牙遥控','松手回中；离开页面或断连自动停车'],
