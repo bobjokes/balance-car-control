@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>F401 电机台架 · 调转速/PWM</title>
+<style>
+:root{--bg:#07111e;--panel:#101f33;--panel2:#152a45;--line:#2b4868;--text:#eff6ff;--muted:#93abc7;--blue:#42a9ff;--cyan:#30d8c8;--green:#4bd17d;--red:#ff6b6b;--yellow:#ffc85a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 0,#173958 0,var(--bg) 48%);color:var(--text)}body{padding:14px;max-width:980px;margin:0 auto}
+h1{font-size:21px;margin:0 0 4px}.sub{color:var(--muted);font-size:12px;margin-bottom:12px}.warn{padding:9px 11px;border:1px solid rgba(255,200,90,.5);background:rgba(255,200,90,.09);border-radius:12px;color:#ffe0a0;font-size:13px;line-height:1.5;margin-bottom:10px}.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.dot{width:9px;height:9px;border-radius:50%;background:#75879a}.dot.on{background:var(--green);box-shadow:0 0 10px var(--green)}.status{font-size:13px;font-weight:800}.batt{margin-left:auto;color:#bcd0e9;font-size:12px}.card{background:linear-gradient(180deg,rgba(22,39,62,.97),rgba(13,28,48,.97));border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 12px 28px rgba(0,0,0,.25)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel h2{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}.panel h2 small{color:var(--muted);font-size:10px;font-weight:500}.rpm{font:900 38px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:#8fe1d8;margin:8px 0 3px}.unit{font-size:11px;color:var(--muted)}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}.metric{background:rgba(5,14,26,.48);border:1px solid rgba(69,103,143,.43);border-radius:10px;padding:7px 8px}.metric small{display:block;color:var(--muted);font-size:9px}.metric b{display:block;font:800 14px ui-monospace,monospace;margin-top:3px}.slider{width:100%;accent-color:var(--cyan);height:32px}.num-line{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center}.num-line input{width:100%;border:1px solid #44678d;border-radius:9px;background:#061220;color:#fff;text-align:center;font:800 16px ui-monospace,monospace;padding:7px}.btn{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:#fff;padding:9px 11px;font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation}.btn:active{transform:scale(.97)}.btn.primary{background:linear-gradient(135deg,#168bff,#18c5b7);border-color:transparent}.btn.good{background:rgba(75,209,125,.15);border-color:rgba(75,209,125,.55);color:#9bf0b9}.btn.danger{background:rgba(255,107,107,.15);border-color:rgba(255,107,107,.55);color:#ffb0b0}.btn.small{padding:6px 8px;font-size:11px}.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.toolbar .btn{flex:1}.enabled{box-shadow:0 0 0 2px rgba(75,209,125,.22)}pre{background:#050e1a;border:1px solid #294664;border-radius:10px;padding:9px;min-height:54px;max-height:120px;overflow:auto;color:#a9d7ff;font:11px/1.4 Consolas,monospace;white-space:pre-wrap;margin:10px 0 0}@media(max-width:650px){body{padding:9px}.grid{grid-template-columns:1fr}h1{font-size:18px}.rpm{font-size:31px}}
+</style>
+</head>
+<body>
+<h1>F401 电机台架 · 调转速 / PWM</h1>
+<div class="sub">测试固件不会自平衡，也不响应平衡启动。左右值单位：% PWM，范围为 -100～100。</div>
+<div class="warn"><b>必须先把车轮架空！</b> 当前为开环直驱测试：正值=车轮前进方向，负值=后退方向。松手或页面关闭会停止输出。</div>
+<div class="top"><span id="dot" class="dot"></span><span id="status" class="status">未连接</span><button id="connectBtn" class="btn primary">连接 BT201-Car</button><span id="batt" class="batt">电量 --</span></div>
+
+<div class="grid">
+  <div class="card panel">
+    <h2>左轮 <small>电机 1 / 编码器 1</small></h2>
+    <div class="rpm"><span id="lRpm">--</span> <span class="unit">RPM</span></div>
+    <div class="metrics"><div class="metric"><small>回读 PWM 指令</small><b id="lCmd">0%</b></div><div class="metric"><small>M1 电流</small><b id="lCur">-- A</b></div></div>
+    <input id="lSlider" class="slider" type="range" min="-100" max="100" step="1" value="0">
+    <div class="num-line"><button class="btn small" data-nudge="l,-5">−5</button><input id="lNum" type="number" inputmode="numeric" min="-100" max="100" step="1" value="0"><button class="btn small" data-nudge="l,5">+5</button></div>
+    <div class="controls"><button class="btn small" data-step="l,-1">−1</button><button class="btn small" data-step="l,1">+1</button><button class="btn small" id="onlyL">只测左轮</button></div>
+  </div>
+  <div class="card panel">
+    <h2>右轮 <small>电机 2 / 编码器 2</small></h2>
+    <div class="rpm"><span id="rRpm">--</span> <span class="unit">RPM</span></div>
+    <div class="metrics"><div class="metric"><small>回读 PWM 指令</small><b id="rCmd">0%</b></div><div class="metric"><small>M2 电流</small><b id="rCur">-- A</b></div></div>
+    <input id="rSlider" class="slider" type="range" min="-100" max="100" step="1" value="0">
+    <div class="num-line"><button class="btn small" data-nudge="r,-5">−5</button><input id="rNum" type="number" inputmode="numeric" min="-100" max="100" step="1" value="0"><button class="btn small" data-nudge="r,5">+5</button></div>
+    <div class="controls"><button class="btn small" data-step="r,-1">−1</button><button class="btn small" data-step="r,1">+1</button><button class="btn small" id="onlyR">只测右轮</button></div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <button id="syncBtn" class="btn">左右同步</button>
+  <button id="enableBtn" class="btn good">开始输出</button>
+  <button id="stopBtn" class="btn danger">全部停止</button>
+</div>
+<div class="sub">调试步骤：架空车轮 → 连接 → 先设很小的值 → 点“开始输出” → 每次 ±1% 观察 RPM 和电流，找到每侧刚能连续转动的起点。</div>
+<pre id="log">等待连接…</pre>
+<script>
+(()=>{
+'use strict';
+const SERVICE='0000fff0-0000-1000-8000-00805f9b34fb';
+const FFF1='0000fff1-0000-1000-8000-00805f9b34fb';
+const FFF2='0000fff2-0000-1000-8000-00805f9b34fb';
+const $=id=>document.getElementById(id);
+let device=null,charOut=null,charNotify=null,connected=false,txBusy=false,enabled=false,timer=null;
+let leftTarget=0,rightTarget=0;
+let rxText='';
+const encoder=new TextEncoder(),decoder=new TextDecoder();
+function clamp(v){v=Math.round(Number(v)||0);return Math.max(-100,Math.min(100,v));}
+function setVal(side,v){v=clamp(v);if(side==='l'){leftTarget=v;$('lSlider').value=v;$('lNum').value=v;}else{rightTarget=v;$('rSlider').value=v;$('rNum').value=v;}if(enabled)sendSoon();}
+function log(s){const t=new Date().toLocaleTimeString('zh-CN',{hour12:false});$('log').textContent=(t+'  '+s+'\n'+$('log').textContent).split('\n').slice(0,20).join('\n');}
+function setConn(on,msg){connected=on;$('dot').classList.toggle('on',on);$('status').textContent=msg||(on?'已连接':'未连接');$('connectBtn').textContent=on?'断开连接':'连接 BT201-Car';$('connectBtn').classList.toggle('primary',!on);if(!on)stopOutput(false);}
+async function rawWrite(text){if(!connected||!charOut)return;const data=encoder.encode(text);if(charOut.properties&&charOut.properties.writeWithoutResponse&&charOut.writeValueWithoutResponse)await charOut.writeValueWithoutResponse(data);else await charOut.writeValue(data);}
+async function sendNow(text,quiet=false){if(!connected||!charOut||txBusy)return;txBusy=true;try{await rawWrite(text);if(!quiet)log('发送 '+text.trim());}catch(e){log('发送失败 '+e.message);setConn(false,'连接中断');}finally{txBusy=false;}}
+function sendSoon(){sendNow(`MTR,${leftTarget},${rightTarget}\n`,true);}
+function stopOutput(logIt=true){enabled=false;clearInterval(timer);timer=null;$('enableBtn').textContent='开始输出';$('enableBtn').classList.remove('danger');$('enableBtn').classList.add('good');if(connected)sendNow('MTRSTOP\n',!logIt);if(logIt)log('输出已停止');}
+function startOutput(){if(!connected){log('请先连接 BT201-Car');return;}enabled=true;$('enableBtn').textContent='正在输出 · 点此停止';$('enableBtn').classList.remove('good');$('enableBtn').classList.add('danger');sendNow(`MTR,${leftTarget},${rightTarget}\n`);log(`开始输出：左 ${leftTarget}% / 右 ${rightTarget}%`);clearInterval(timer);timer=setInterval(()=>sendNow(`MTR,${leftTarget},${rightTarget}\n`,true),100);}
+async function connect(){if(!navigator.bluetooth){log('当前浏览器不支持 Web Bluetooth');return;}if(connected){try{device.gatt.disconnect();}catch{}setConn(false,'未连接');return;}try{$('status').textContent='正在选择设备…';device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'BT201-Car'},{namePrefix:'BT201-BLE'}],optionalServices:[SERVICE]});device.addEventListener('gattserverdisconnected',()=>{setConn(false,'连接断开');log('BLE 已断开，输出已停止');});const server=await device.gatt.connect();const service=await server.getPrimaryService(SERVICE);charOut=await service.getCharacteristic(FFF1);charNotify=await service.getCharacteristic(FFF2);charNotify.addEventListener('characteristicvaluechanged',onNotify);await charNotify.startNotifications();setConn(true,'已连接台架固件');log('已连接，可以设置 PWM');}catch(e){setConn(false,'连接失败');log('连接失败 '+e.message);}}
+function onNotify(ev){const v=ev.target.value;if(!v)return;const bytes=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);rxText+=decoder.decode(bytes,{stream:true});let i;while((i=rxText.indexOf('\n'))>=0){const line=rxText.slice(0,i).replace(/\r$/,'').trim();rxText=rxText.slice(i+1);if(line)parseLine(line);}if(rxText.length>1024)rxText=rxText.slice(-512);}
+function num(x,d=1){const n=Number(x);return Number.isFinite(n)?n.toFixed(d):'--';}
+function parseLine(line){if(!line.startsWith('MTRSTAT,'))return;const p=line.split(',');if(p.length<9)return;$('lRpm').textContent=num(p[1],1);$('rRpm').textContent=num(p[2],1);$('lCmd').textContent=Math.round(Number(p[3])||0)+'%';$('rCmd').textContent=Math.round(Number(p[4])||0)+'%';$('lCur').textContent=num(p[5],2)+' A';$('rCur').textContent=num(p[6],2)+' A';$('batt').textContent=`${(Number(p[7])/1000).toFixed(2)} V / ${Number(p[8])}%`;}
+$('lSlider').addEventListener('input',e=>setVal('l',e.target.value));$('rSlider').addEventListener('input',e=>setVal('r',e.target.value));$('lNum').addEventListener('input',e=>setVal('l',e.target.value));$('rNum').addEventListener('input',e=>setVal('r',e.target.value));
+document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{const [s,d]=b.dataset.step.split(',');setVal(s,(s==='l'?leftTarget:rightTarget)+Number(d));}));
+document.querySelectorAll('[data-nudge]').forEach(b=>b.addEventListener('click',()=>{const [s,d]=b.dataset.nudge.split(',');setVal(s,(s==='l'?leftTarget:rightTarget)+Number(d));}));
+$('onlyL').addEventListener('click',()=>{setVal('r',0);log('只测左轮：右轮已设 0');});$('onlyR').addEventListener('click',()=>{setVal('l',0);log('只测右轮：左轮已设 0');});
+$('syncBtn').addEventListener('click',()=>{setVal('r',leftTarget);log('右轮已同步左轮值');});
+$('enableBtn').addEventListener('click',()=>{if(enabled)stopOutput();else startOutput();});$('stopBtn').addEventListener('click',()=>{setVal('l',0);setVal('r',0);stopOutput();});$('connectBtn').addEventListener('click',connect);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopOutput(false);});window.addEventListener('pagehide',()=>stopOutput(false));
+})();
+</script>
+</body>
+</html>
