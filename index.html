@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#081421">
-<title>BT201 平衡车控制台 · 横版V20</title>
+<title>BT201 平衡车控制台 · 横版V21</title>
 <style>
 :root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
@@ -260,7 +260,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
 <div class="layout">
   <aside class="sidebar">
     <button class="side-toggle" id="sideToggle" type="button" aria-label="收起或展开侧边栏" title="收起 / 展开侧边栏">‹</button>
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17 10 9h12l4 8-4 5H10l-4-5Z"/><path d="M11 22v3M21 22v3M9 14h14M16 9V5M13 5h6"/></svg></span><span class="brand-copy"><small>F401 · 横版 V20</small><b>BT201 控制台</b></span></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17 10 9h12l4 8-4 5H10l-4-5Z"/><path d="M11 22v3M21 22v3M9 14h14M16 9V5M13 5h6"/></svg></span><span class="brand-copy"><small>F401 · 横版 V21</small><b>BT201 控制台</b></span></div>
     <div class="conn-box">
       <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
       <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
@@ -272,7 +272,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
       <button class="nav-item" data-page="status"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="3"/><path d="M21 10v4M7 10v4M10 10v4M13 10v4"/></svg></span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></svg></span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">横版 V20 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+    <div class="side-foot">横版 V21 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -336,9 +336,9 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
         <div class="card">
           <div class="card-title">角度环 <small>PD，KI通常为0</small></div>
           <div class="pid-grid">
-            <div class="field"><label>角度 KP</label><input id="angKp" type="number" inputmode="decimal" step="0.001" value="0.121"></div>
+            <div class="field"><label>角度 KP</label><input id="angKp" type="number" inputmode="decimal" step="0.001" value="0.115"></div>
             <div class="field"><label>角度 KI</label><input id="angKi" type="number" inputmode="decimal" step="0.001" value="0"></div>
-            <div class="field"><label>角度 KD</label><input id="angKd" type="number" inputmode="decimal" step="0.001" value="0.008"></div>
+            <div class="field"><label>角度 KD</label><input id="angKd" type="number" inputmode="decimal" step="0.001" value="0.011"></div>
           </div>
           <button id="applyAngleBtn" class="btn primary" style="width:100%;margin-top:9px">下发角度环 ANG</button>
         </div>
@@ -362,7 +362,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
       </div>
       <div class="card" style="margin-top:10px">
         <div class="pid-actions"><button id="sendAllPidBtn" class="btn good">一次下发全部 PID</button><button id="loadDefaultPidBtn" class="btn">恢复默认并下发</button></div>
-        <p class="hint">默认值：ANG 0.121 / 0 / 0.008 · SPD 0.025 / 0 / 0.006 / 3.5° · BASE −0.280°<br>PID 只在 F401 RAM 中立即生效，不写 Flash；状态页每 0.5 秒回读当前电量和 PID，正在编辑的输入框不会被覆盖。</p>
+        <p class="hint">默认值：ANG 0.115 / 0 / 0.011 · SPD 0.025 / 0 / 0.006 / 3.5° · BASE −0.280°<br>PID 只在 F401 RAM 中立即生效，不写 Flash；状态页每 0.5 秒回读当前电量和 PID，正在编辑的输入框不会被覆盖。</p>
       </div>
     </section>
 
@@ -693,7 +693,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
   document.querySelectorAll('[data-base-step]').forEach(btn=>btn.addEventListener('click',()=>{let v=Number($('zeroDeg').value);if(!finite(v))v=0;v=clamp(v+Number(btn.dataset.baseStep),-15,15);$('zeroDeg').value=v.toFixed(2);queueFF1(`BASE,${v.toFixed(3)}\n`,true);addLog(`基准微调：${v.toFixed(2)}°`);}));
   function allPidValues(){return ['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(readNum);}
   $('sendAllPidBtn').addEventListener('click',()=>{try{const v=allPidValues();queueFF1(`PID,${v.join(',')}\n`,true);addLog(`PID全部下发：${v.join(' / ')}`);}catch(e){toast(e.message);}});
-  $('loadDefaultPidBtn').addEventListener('click',()=>{const d={angKp:'0.121',angKi:'0',angKd:'0.008',spdKp:'0.025',spdKi:'0',spdKd:'0.006',spdLimit:'3.5',zeroDeg:'-0.280'};pidUiHoldUntil=Date.now()+3000;Object.entries(d).forEach(([id,v])=>$(id).value=v);if(!connected){toast('已填入默认值；连接后才能下发');return;}const v=['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(id=>Number(d[id]));queueFF1(`PID,${v.join(',')}\n`,true);addLog(`恢复默认并下发：${v.join(' / ')}`);toast('默认 PID 已下发');});
+  $('loadDefaultPidBtn').addEventListener('click',()=>{const d={angKp:'0.115',angKi:'0',angKd:'0.011',spdKp:'0.025',spdKi:'0',spdKd:'0.006',spdLimit:'3.5',zeroDeg:'-0.280'};pidUiHoldUntil=Date.now()+3000;Object.entries(d).forEach(([id,v])=>$(id).value=v);if(!connected){toast('已填入默认值；连接后才能下发');return;}const v=['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(id=>Number(d[id]));queueFF1(`PID,${v.join(',')}\n`,true);addLog(`恢复默认并下发：${v.join(' / ')}`);toast('默认 PID 已下发');});
   function syncLightModeUI(){document.querySelectorAll('[data-light-mode]').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.lightMode)===lightMode));}
   function setLightMode(mode,notify=true){
     lightMode=clamp(Math.round(Number(mode)||0),0,7);saveStoredValue('balancecar_ambient_mode_v4',lightMode);syncLightModeUI();
