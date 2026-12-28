@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#081421">
-<title>BT201 平衡车控制台 · 横版V39</title>
+<title>BT201 平衡车控制台 · 横版V40</title>
 <style>
 :root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
@@ -277,7 +277,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
 <div class="layout">
   <aside class="sidebar">
     <button class="side-toggle" id="sideToggle" type="button" aria-label="收起或展开侧边栏" title="收起 / 展开侧边栏">‹</button>
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17 10 9h12l4 8-4 5H10l-4-5Z"/><path d="M11 22v3M21 22v3M9 14h14M16 9V5M13 5h6"/></svg></span><span class="brand-copy"><small>F401 · 横版 V39</small><b>BT201 控制台</b></span></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17 10 9h12l4 8-4 5H10l-4-5Z"/><path d="M11 22v3M21 22v3M9 14h14M16 9V5M13 5h6"/></svg></span><span class="brand-copy"><small>F401 · 横版 V40</small><b>BT201 控制台</b></span></div>
     <div class="conn-box">
       <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
       <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
@@ -289,7 +289,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
       <button class="nav-item" data-page="status"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="3"/><path d="M21 10v4M7 10v4M10 10v4M13 10v4"/></svg></span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></svg></span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">横版 V39 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+    <div class="side-foot">横版 V40 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -1064,7 +1064,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
         if(finite(pct)){$('stBatteryPct').textContent=`${Math.round(clamp(pct,0,100))}%`;$('batteryFill').style.width=`${clamp(pct,0,100)}%`;}
         if(finite(mv))$('stBatteryV').textContent=`${(mv/1000).toFixed(2)} V`;
         const stateMap=['停止','自平衡','故障','测试'];
-        if(finite(state)){const si=clamp(Math.round(state),0,3);const reason=Number(p[9]);const reasonMap=['','IMU故障','倾角过大','过流保护','低电保护','按键停机'];let stateText=stateMap[si];if(si!==1&&finite(reason)&&reason>0&&reason<reasonMap.length)stateText+=' · '+reasonMap[reason];$('stBalance').textContent=stateText;if(Date.now()>=balanceUiHoldUntil)updateBalanceUI(si===1);}
+        if(finite(state)){const si=clamp(Math.round(state),0,3);const reason=Number(p[9]);const reasonMap=['','IMU故障','倾角过大','过流保护','低电保护','按键停机','堵转保护'];let stateText=stateMap[si];if(si!==1&&finite(reason)&&reason>0&&reason<reasonMap.length)stateText+=' · '+reasonMap[reason];$('stBalance').textContent=stateText;if(Date.now()>=balanceUiHoldUntil)updateBalanceUI(si===1);}
         if(finite(rpm))$('stRpm').textContent=rpm.toFixed(1);if(finite(roll))$('stRoll').textContent=fmtSigned(roll,2);
         if(finite(rate))$('stRate').textContent=fmtSigned(rate,1,' °/s');if(finite(target))$('stTargetRpm').textContent=`${target.toFixed(1)} RPM`;if(finite(turn))$('stTurn').textContent=fmtSigned(turn,1,' °/s');
         $('stLink').textContent='BLE在线 / 上行正常';
