@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#081421">
-<title>BT201 平衡车控制台 · 横版V29</title>
+<title>BT201 平衡车控制台 · 横版V30</title>
 <style>
 :root{--bg:#07111e;--panel:#101f33;--panel2:#142842;--line:#29415f;--text:#eff6ff;--muted:#8fa8c5;--dim:#627b99;--blue:#3fa9ff;--cyan:#2ed7c8;--green:#44d17d;--yellow:#ffc85a;--red:#ff6868;--shadow:0 12px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text)}body{overscroll-behavior:none;touch-action:manipulation}button,input{font:inherit}button{cursor:pointer}
@@ -277,7 +277,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
 <div class="layout">
   <aside class="sidebar">
     <button class="side-toggle" id="sideToggle" type="button" aria-label="收起或展开侧边栏" title="收起 / 展开侧边栏">‹</button>
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17 10 9h12l4 8-4 5H10l-4-5Z"/><path d="M11 22v3M21 22v3M9 14h14M16 9V5M13 5h6"/></svg></span><span class="brand-copy"><small>F401 · 横版 V29</small><b>BT201 控制台</b></span></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17 10 9h12l4 8-4 5H10l-4-5Z"/><path d="M11 22v3M21 22v3M9 14h14M16 9V5M13 5h6"/></svg></span><span class="brand-copy"><small>F401 · 横版 V30</small><b>BT201 控制台</b></span></div>
     <div class="conn-box">
       <div class="conn-line"><span id="statusDot" class="dot"></span><span id="statusText">未连接</span></div>
       <button id="connectBtn" class="btn primary">连接 BT201-Car</button>
@@ -289,7 +289,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
       <button class="nav-item" data-page="status"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="3"/><path d="M21 10v4M7 10v4M10 10v4M13 10v4"/></svg></span><span>状态电量</span></button>
       <button class="nav-item" data-page="help"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></svg></span><span>连接帮助</span></button>
     </nav>
-    <div class="side-foot">横版 V29 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
+    <div class="side-foot">横版 V30 · 车控 · PID · 音乐<br>状态回读 · 300ms断联保护</div>
   </aside>
 
   <main class="main">
@@ -309,7 +309,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
               <button class="btn small" data-gear="2">2档 中</button>
               <button class="btn small" data-gear="3">3档 快</button>
             </div>
-            <p class="hint">速度档位：1档 65 RPM，2档 80 RPM，3档 130 RPM；转向档位独立选择。</p>
+            <p class="hint">速度档位：1档 65 RPM，2档 95 RPM，3档 145 RPM；转向档位独立选择。</p>
           </div>
           <div class="card">
             <div class="card-title">功能键 <small>喇叭按住长响 · 自平衡可开关</small></div>
@@ -379,7 +379,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
           <div class="field"><label>转向 KP</label><input id="turnKp" type="number" inputmode="decimal" min="0" max="0.02" step="0.001" value="0.018"></div>
           <div class="field"><label>转向 KI</label><input id="turnKi" type="number" inputmode="decimal" min="0" max="0.005" step="0.0001" value="0"></div>
           <div class="field"><label>转向 KD</label><input id="turnKd" type="number" inputmode="decimal" min="0" max="0.02" step="0.001" value="0.010"></div>
-          <div class="field"><label>转向最大输出 (d)</label><input id="turnLimit" type="number" inputmode="decimal" min="0" max="0.80" step="0.01" value="0.76"></div>
+          <div class="field"><label>转向最大输出 (d)</label><input id="turnLimit" type="number" inputmode="decimal" min="0" max="0.90" step="0.01" value="0.88"></div>
         </div>
         <input id="turnFfMax" type="hidden" value="0">
         <input id="turnPivotLimit" type="hidden" value="0.30">
@@ -393,7 +393,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
           <button id="applyTurnBtn" class="btn primary">下发转向</button>
           <button id="turnReloadBtn" class="btn">读取当前</button>
         </div>
-        <p class="hint">转向档位独立选择：慢 120°/s（约3秒/圈）、中 180°/s（约2秒/圈）、快 240°/s（约1.5秒/圈）；实际前进/后退速度从 20 RPM 到 100 RPM 增加时，转向差速上限平滑降到 50%。转向 KP 0.018 / KI 0 / KD 0.010，满杆原地前馈 0.25，基础最大差速 0.76；角度环 D 项使用与 Roll 同源的姿态角速度。左=公共输出-转向、右=公共输出+转向，超1才左右等比缩放。</p>
+        <p class="hint">转向档位独立选择：慢 120°/s（约3秒/圈）、中 180°/s（约2秒/圈）、快 240°/s（约1.5秒/圈）；实际前进/后退速度从 20 RPM 到 100 RPM 增加时，转向差速上限平滑降到 62%。转向 KP 0.018 / KI 0 / KD 0.010，满杆原地前馈 0.25，基础最大差速 0.88；角度环 D 项使用与 Roll 同源的姿态角速度。左=公共输出-转向、右=公共输出+转向，超1才左右等比缩放。</p>
         <div id="turnLive" class="hint" style="color:#8fe1d8;background:rgba(7,17,31,.55);border:1px solid rgba(69,103,143,.45);border-radius:10px;padding:7px 9px;white-space:pre-line">实时转向：等待连接</div>
       </div>
       <div class="card" style="margin-top:10px">
@@ -528,7 +528,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
   const CHAR_FFF1 = '0000fff1-0000-1000-8000-00805f9b34fb';
   const CHAR_FFF2 = '0000fff2-0000-1000-8000-00805f9b34fb';
   const CHAR_FFF3 = '0000fff3-0000-1000-8000-00805f9b34fb';
-  const GEARS = {1:{rpm:65},2:{rpm:80},3:{rpm:130}};
+  const GEARS = {1:{rpm:65},2:{rpm:95},3:{rpm:145}};
   const TURN_LEVELS = {1:120,2:180,3:240};
   const TURN_NAMES = {1:'慢',2:'中',3:'快'};
   const LIGHT_NAMES = {0:'正常',1:'关闭',2:'呼吸',3:'冰蓝流水',4:'霓虹流水',5:'彩虹',6:'快闪',7:'常亮'};
@@ -822,7 +822,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
   $('applySpeedBtn').addEventListener('click',()=>{try{const kp=readNum('spdKp'),ki=readNum('spdKi'),kd=readNum('spdKd'),lim=readNum('spdLimit');holdPidUi(5000);queueFF1(`SPD,${kp},${ki},${kd},${lim}\n`,true);addLog(`SPD已下发：KP=${kp}, KI=${ki}, KD=${kd}, LIM=${lim}`);}catch(e){toast(e.message);}});
   function turnValues(){return TURN_FIELD_IDS.map(readNum);}
   function sendTurn(){
-    const kp=clamp(readNum('turnKp'),0,0.02),ki=clamp(readNum('turnKi'),0,0.005),kd=clamp(readNum('turnKd'),0,0.02),limit=clamp(readNum('turnLimit'),0,0.80),pivotMin=0,slew=0.02;
+    const kp=clamp(readNum('turnKp'),0,0.02),ki=clamp(readNum('turnKi'),0,0.005),kd=clamp(readNum('turnKd'),0,0.02),limit=clamp(readNum('turnLimit'),0,0.90),pivotMin=0,slew=0.02;
     $('turnKp').value=kp.toFixed(3);$('turnKi').value=String(ki);$('turnKd').value=kd.toFixed(3);$('turnLimit').value=limit.toFixed(2);$('turnFfMin').value=pivotMin.toFixed(2);$('turnSlew').value=slew.toFixed(4);
     holdPidUi(1200);
     queueFF1(`TGC,${kp},${ki},${kd},${limit},${slew},${pivotMin}\n`,true);
@@ -836,7 +836,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
   }
   $('applyTurnBtn').addEventListener('click',()=>{try{sendTurn();toast('短命令已发送，等待固件确认');}catch(e){toast(e.message);}});
   $('turnDefaultBtn').addEventListener('click',()=>{
-    $('turnKp').value='0.018';$('turnKi').value='0';$('turnKd').value='0.010';$('turnLimit').value='0.76';$('turnFfMin').value='0';$('turnSlew').value='0.02';
+    $('turnKp').value='0.018';$('turnKi').value='0';$('turnKd').value='0.010';$('turnLimit').value='0.88';$('turnFfMin').value='0';$('turnSlew').value='0.02';
     try{sendTurn();toast('已恢复 GM 默认并发送');}catch(e){toast(e.message);}
   });
   $('turnReloadBtn').addEventListener('click',()=>{if(!turnCfg){toast('尚未收到转向参数');return;}TURN_FIELD_IDS.forEach((id,i)=>$(id).value=Number(turnCfg[i]).toFixed(id==='turnSlew'?4:3));addLog('已读取固件转向参数','ok');});
@@ -844,7 +844,7 @@ input[type=range]{accent-color:var(--accent)}input:focus-visible{outline:1px sol
   document.querySelectorAll('[data-base-step]').forEach(btn=>btn.addEventListener('click',()=>{let v=Number($('zeroDeg').value);if(!finite(v))v=0;v=clamp(v+Number(btn.dataset.baseStep),-15,15);$('zeroDeg').value=v.toFixed(2);holdPidUi(5000);queueFF1(`BASE,${v.toFixed(3)}\n`,true);addLog(`基准微调：${v.toFixed(2)}°`);}));
   function allPidValues(){return ['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(readNum);}
   $('sendAllPidBtn').addEventListener('click',()=>{try{const v=allPidValues();if(v.length!==8)throw new Error('PID参数无效');holdPidUi(5000);queueFF1(`PID,${v.join(',')}\n`,true);sendTurn();addLog(`PID全部下发：${v.join(' / ')}`);}catch(e){toast(e.message);}});
-  $('loadDefaultPidBtn').addEventListener('click',()=>{const d={angKp:'0.315',angKi:'0.035',angKd:'0.016',spdKp:'0.118',spdKi:'0',spdKd:'0.012',spdLimit:'15',zeroDeg:'-0.280',turnKp:'0.018',turnKi:'0',turnKd:'0.010',turnLimit:'0.76',turnFfMin:'0',turnFfMax:'0',turnPivotLimit:'0.20',turnFbLimit:'0.20',turnSlew:'0.02'};holdPidUi(5000);Object.entries(d).forEach(([id,v])=>$(id).value=v);if(!connected){toast('已填入默认值；连接后才能下发');return;}const v=['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(id=>Number(d[id]));queueFF1(`PID,${v.join(',')}\n`,true);sendTurn();addLog(`恢复默认并下发：PID + TURN`);toast('默认 PID/转向已下发');});
+  $('loadDefaultPidBtn').addEventListener('click',()=>{const d={angKp:'0.315',angKi:'0.035',angKd:'0.016',spdKp:'0.118',spdKi:'0',spdKd:'0.012',spdLimit:'15',zeroDeg:'-0.280',turnKp:'0.018',turnKi:'0',turnKd:'0.010',turnLimit:'0.88',turnFfMin:'0',turnFfMax:'0',turnPivotLimit:'0.20',turnFbLimit:'0.20',turnSlew:'0.02'};holdPidUi(5000);Object.entries(d).forEach(([id,v])=>$(id).value=v);if(!connected){toast('已填入默认值；连接后才能下发');return;}const v=['angKp','angKi','angKd','spdKp','spdKi','spdKd','spdLimit','zeroDeg'].map(id=>Number(d[id]));queueFF1(`PID,${v.join(',')}\n`,true);sendTurn();addLog(`恢复默认并下发：PID + TURN`);toast('默认 PID/转向已下发');});
   function syncLightModeUI(){document.querySelectorAll('[data-light-mode]').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.lightMode)===lightMode));}
   function setLightMode(mode,notify=true){
     lightMode=clamp(Math.round(Number(mode)||0),0,7);saveStoredValue('balancecar_ambient_mode_v4',lightMode);syncLightModeUI();
