@@ -1,10 +1,58 @@
-# balance-car-control
+# 智能有刷两轮自平衡车控制页面
 
-BT201 BLE + F401 balance car phone control panel.
+基于 **STM32F401 + BT201 蓝牙** 的两轮自平衡车手机控制页面，使用 Web Bluetooth 在手机或电脑浏览器中完成遥控、档位切换、转向、PID 调试、灯光和状态查看。
 
-- Permanent page: https://bobjokes.github.io/balance-car-control/
-- Versioned page: https://bobjokes.github.io/balance-car-control/v191.html
-- Current page build: V191 (top-left label synced)
-- Firmware target: F401 V190 (third gear 380 RPM, stage-2 100 RPM/s; page-only light UI update)
+## 在线页面
 
-The GitHub Pages root contains only the current build. Legacy HTML pages were removed.
+- 永久地址：https://bobjokes.github.io/balance-car-control/
+- 当前 V191：https://bobjokes.github.io/balance-car-control/v191.html
+- 推荐浏览器：安卓 Chrome/Edge、电脑 Chrome/Edge
+- iPhone Safari 不支持 Web Bluetooth，只能打开页面，不能连接车辆
+
+## 主要功能
+
+- 左摇杆控制前进/后退，右摇杆控制左转/右转
+- 速度三档：1 档 65 RPM、2 档 95 RPM、3 档 380 RPM
+- 3 档二阶段加速：50 → 380 RPM，约 3.3 秒
+- 转向三档：120 / 180 / 235 °/s，可独立选择
+- 转向幅度微调：左右对称调整，回中不残留转向
+- 角度环、速度环、转向环参数调试与状态回读
+- 氛围灯、TF 卡音乐和手机音频
+- 300 ms 断联保护：目标速度、转向和喇叭归零，不会自动关闭自平衡
+
+## 当前版本
+
+| 项目 | 版本 |
+| --- | --- |
+| F401 固件 | V190 |
+| 手机页面 | V191 |
+| 页面支持 | 蓝牙遥控 / PID / 音乐音箱 / 状态电量 |
+
+## 手机使用
+
+1. 车辆放平，上电后保持静止至少 1 秒，让姿态传感器完成零偏校准。
+2. 打开页面，点击连接 **BT201-Car**；不要选择 BT201-Audio 作为车控口。
+3. 车身 Roll、Pitch 在 ±12° 内时，点击“开自平衡”。
+4. 先使用 1 档低速测试；结束时先回中，再“停车保持”，最后“关自平衡”。
+
+## 硬件概要
+
+- 主控：STM32F401RET6
+- 姿态：MPU6050/兼容六轴 IMU，F401 内部做 Mahony 姿态融合
+- 轮速：2 × TLE5012BE1000 磁编码器
+- 电机：2 × 390 有刷电机，100 mm 车轮
+- 电池：2S2P 18650，约 6.4 Ah，标称 7.4 V，满电 8.4 V
+- 功率级：2 × EG2133 + 12 × BSC0702LS
+- 电流采样：10 mΩ 采样电阻 + INA181A1
+
+## 安全提醒
+
+- 本车用于实验、调试和演示，严禁载人或骑乘。
+- 上电和重新烧录后，必须先静止再启动。
+- 车辆倒地、撞到障碍或手机断开时，先扶稳并关闭自平衡。
+- 不要在电机仍有输出时用手掰车轮。
+
+## 文件说明
+
+- `index.html`：当前默认页面，与 V191 内容一致
+- `v191.html`：V191 版本页
